@@ -23,7 +23,7 @@
     filters: { from: '', to: '', recipient: '', system_type: '', governorate: '', issue_no: '', system_name: '', plan_code: '' },
     sort: { key: 'date', dir: 'desc' },
     page: 1,
-    pageSize: 25,
+    pageSize: 5,
     selected: {},
     loading: false,
     pollTimer: null
@@ -493,6 +493,7 @@
       b.addEventListener('click', function () { state.page = page; renderTable(); });
       pager.appendChild(b);
     };
+    addBtn('«', 1, state.page === 1, false);
     addBtn('‹', Math.max(1, state.page - 1), state.page === 1, false);
     var windowPages = [];
     for (var p = 1; p <= pages; p++) {
@@ -509,6 +510,7 @@
       prev = p;
     });
     addBtn('›', Math.min(pages, state.page + 1), state.page === pages, false);
+    addBtn('»', pages, state.page === pages, false);
   }
 
   /* ---------------- modal helpers ---------------- */
