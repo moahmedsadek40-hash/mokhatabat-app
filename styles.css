@@ -544,3 +544,5 @@ table.rp-table tbody td:nth-child(7){white-space:normal;overflow-wrap:anywhere}
   .cmp-report .rp-header,.cmp-report .rp-cont{flex:none}
   .cmp-print-grid>div{min-width:0}
 }
+
+@media print{ .rp-note{font-size:8pt;color:#5b6b7a;margin-top:2mm;font-weight:700} }

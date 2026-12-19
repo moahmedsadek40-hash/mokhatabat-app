@@ -886,9 +886,9 @@
     html += '<h3 class="rp-h3">حسب الجهة</h3><table class="rp-cmp"><thead><tr><th>الجهة</th><th>' + esc(monthLabel(key)) + '</th><th>' + esc(monthLabel(prevKey)) + '</th><th>الفرق</th></tr></thead><tbody>' +
       recipRows.map(function (k) { return '<tr><td>' + esc(k) + '</td><td class="c">' + (m.cur.byRecip[k] || 0) + '</td><td class="c">' + (m.prev.byRecip[k] || 0) + '</td><td class="c">' + deltaChip(m.cur.byRecip[k] || 0, m.prev.byRecip[k] || 0) + '</td></tr>'; }).join('') +
       '</tbody></table></div>';
-    html += '<div><h3 class="rp-h3">المحافظات</h3><table class="rp-cmp"><thead><tr><th>المحافظة</th><th>' + esc(monthLabel(key)) + '</th><th>' + esc(monthLabel(prevKey)) + '</th><th>الفرق</th></tr></thead><tbody>' +
-      m.govs.map(function (g) { return '<tr><td>' + esc(g.gov) + '</td><td class="c">' + g.cur + '</td><td class="c">' + g.prev + '</td><td class="c">' + deltaChip(g.cur, g.prev) + '</td></tr>'; }).join('') +
-      '</tbody></table></div>';
+    html += '<div><h3 class="rp-h3">أكثر المحافظات تغيّرًا</h3><table class="rp-cmp"><thead><tr><th>المحافظة</th><th>' + esc(monthLabel(key)) + '</th><th>' + esc(monthLabel(prevKey)) + '</th><th>الفرق</th></tr></thead><tbody>' +
+      m.govs.slice(0, 10).map(function (g) { return '<tr><td>' + esc(g.gov) + '</td><td class="c">' + g.cur + '</td><td class="c">' + g.prev + '</td><td class="c">' + deltaChip(g.cur, g.prev) + '</td></tr>'; }).join('') +
+      '</tbody></table><div class="rp-note">تفصيل كل المحافظات (' + m.govs.length + ') في الصفحة التالية.</div></div>';
     html += '</div>';
     page.innerHTML = html;
 
