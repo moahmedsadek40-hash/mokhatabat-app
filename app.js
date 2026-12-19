@@ -65,6 +65,10 @@
     $('toastRoot').appendChild(t);
     setTimeout(function () { t.remove(); }, 3200);
   }
+  function typeBadge(t) {
+    var cls = t === 'صرف صحي' ? 'sewage' : (t === 'حمأة' ? 'sludge' : 'water');
+    return '<span class="type-badge ' + cls + '">' + esc(t) + '</span>';
+  }
   function icon(name) {
     var p = {
       eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
@@ -370,7 +374,7 @@
     }).join('') : '<div class="muted small">لا توجد بيانات</div>';
 
     // donut by type
-    var typeColors = { 'مياه': '#0b7fb0', 'صرف صحي': '#0d9c78', 'حمأة': '#c8a24a' };
+    var typeColors = { 'مياه': '#0b7fb0', 'صرف صحي': '#0d9c78', 'حمأة': '#9c6b30' };
     var palette = ['#0b7fb0', '#0d9c78', '#c8a24a', '#8b5cf6', '#e06666', '#0f766e'];
     var types = Object.keys(byType).map(function (k) { return { k: k, v: byType[k] }; })
       .sort(function (a, b) { return b.v - a.v; });
@@ -445,6 +449,8 @@
       $('emptyState').classList.add('hidden');
       pageRows.forEach(function (l, i) {
         var tr = document.createElement('tr');
+        var tcls = l.system_type === 'صرف صحي' ? 't-sewage' : (l.system_type === 'حمأة' ? 't-sludge' : 't-water');
+        tr.className = tcls;
         var checked = state.selected[l.id] ? ' checked' : '';
         tr.innerHTML =
           '<td class="col-check"><input type="checkbox" data-sel="' + l.id + '"' + checked + '></td>' +
@@ -453,7 +459,7 @@
           '<td>' + esc(l.system_name) + '</td>' +
           '<td class="code">' + esc(l.plan_code) + '</td>' +
           '<td class="code">' + esc(l.issue_no) + '</td>' +
-          '<td>' + esc(l.system_type) + '</td>' +
+          '<td>' + typeBadge(l.system_type) + '</td>' +
           '<td>' + esc(l.governorate) + '</td>' +
           '<td>' + esc(l.recipient) + '</td>' +
           '<td>' + fmtDate(l.date) + '</td>' +
@@ -868,7 +874,7 @@
             '<td>' + esc(l.system_name) + '</td>' +
             '<td class="c">' + esc(l.plan_code) + '</td>' +
             '<td class="c">' + esc(l.issue_no) + '</td>' +
-            '<td>' + esc(l.system_type) + '</td>' +
+            '<td>' + typeBadge(l.system_type) + '</td>' +
             '<td>' + esc(l.recipient) + '</td>' +
             '<td class="c">' + fmtDate(l.date) + '</td>' +
             '</tr>';
