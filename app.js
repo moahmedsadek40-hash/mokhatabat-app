@@ -728,10 +728,187 @@
     });
   }
 
+
+  /* ---------------- تقرير المقارنة الشهري ---------------- */
+  var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+  function monthKeyOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function monthLabel(key) {
+    var y = key.slice(0, 4), m = parseInt(key.slice(5, 7), 10);
+    return AR_MONTHS[m - 1] + ' ' + y;
+  }
+  function prevMonthKey(key) {
+    var y = parseInt(key.slice(0, 4), 10), m = parseInt(key.slice(5, 7), 10);
+    if (m === 1) return (y - 1) + '-12';
+    return y + '-' + String(m - 1).padStart(2, '0');
+  }
+
+  function monthStats(key) {
+    var rows = state.letters.filter(function (l) { return String(l.date).slice(0, 7) === key; });
+    var byGov = {}, byType = {}, byRecip = {};
+    rows.forEach(function (l) {
+      var g = normKey(l.governorate) || 'غير محدد';
+      byGov[g] = (byGov[g] || 0) + 1;
+      var t = normKey(l.system_type) || 'غير محدد';
+      byType[t] = (byType[t] || 0) + 1;
+      var r = normKey(l.recipient) || 'غير محدد';
+      byRecip[r] = (byRecip[r] || 0) + 1;
+    });
+    return { key: key, total: rows.length, byGov: byGov, byType: byType, byRecip: byRecip };
+  }
+
+  function deltaChip(cur, prev) {
+    var d = cur - prev;
+    var cls = d > 0 ? 'up' : (d < 0 ? 'down' : 'flat');
+    var txt = d === 0 ? 'ثابت' : (d > 0 ? '+' + d : String(d));
+    var pct = prev ? Math.round((d / prev) * 100) : (cur ? 100 : 0);
+    return '<span class="dlt ' + cls + '">' + txt + (prev ? ' · ' + (pct > 0 ? '+' : '') + pct + '%' : '') + '</span>';
+  }
+
+  function cmpModel(key) {
+    var cur = monthStats(key), prev = monthStats(prevMonthKey(key));
+    var govKeys = {};
+    Object.keys(cur.byGov).forEach(function (k) { govKeys[k] = 1; });
+    Object.keys(prev.byGov).forEach(function (k) { govKeys[k] = 1; });
+    var govs = Object.keys(govKeys).map(function (k) {
+      return { gov: k, cur: cur.byGov[k] || 0, prev: prev.byGov[k] || 0, d: (cur.byGov[k] || 0) - (prev.byGov[k] || 0) };
+    }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d) || b.cur - a.cur; });
+    return { cur: cur, prev: prev, govs: govs };
+  }
+
+  function renderCmp() {
+    var box = $('cmpBody');
+    if (!box) return;
+    var input = $('cmpMonth');
+    var key = (input && input.value) || monthKeyOf(new Date());
+    if (input && !input.value) input.value = key;
+    var m = cmpModel(key);
+    var typeKeys = {};
+    Object.keys(m.cur.byType).forEach(function (k) { typeKeys[k] = 1; });
+    Object.keys(m.prev.byType).forEach(function (k) { typeKeys[k] = 1; });
+    var recipKeys = {};
+    Object.keys(m.cur.byRecip).forEach(function (k) { recipKeys[k] = 1; });
+    Object.keys(m.prev.byRecip).forEach(function (k) { recipKeys[k] = 1; });
+
+    var risers = m.govs.filter(function (g) { return g.d > 0; }).slice(0, 3);
+    var fallers = m.govs.filter(function (g) { return g.d < 0; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3);
+
+    var html = '';
+    html += '<div class="cmp-cards">' +
+      '<div class="cmp-card main"><div class="cmp-lbl">' + esc(monthLabel(key)) + '</div><div class="cmp-val">' + m.cur.total + '</div><div class="cmp-sub">خطاب</div></div>' +
+      '<div class="cmp-card"><div class="cmp-lbl">' + esc(monthLabel(prevMonthKey(key))) + '</div><div class="cmp-val">' + m.prev.total + '</div><div class="cmp-sub">خطاب</div></div>' +
+      '<div class="cmp-card"><div class="cmp-lbl">الفرق</div><div class="cmp-val">' + (m.cur.total - m.prev.total > 0 ? '+' : '') + (m.cur.total - m.prev.total) + '</div><div class="cmp-sub">' + deltaChip(m.cur.total, m.prev.total) + '</div></div>' +
+      '</div>';
+
+    html += '<div class="cmp-grid">';
+    html += '<div class="cmp-box"><h4>حسب النوع</h4><table class="cmp-table"><thead><tr><th>النوع</th><th>' + esc(monthLabel(key)) + '</th><th>' + esc(monthLabel(prevMonthKey(key))) + '</th><th>الفرق</th></tr></thead><tbody>' +
+      Object.keys(typeKeys).sort().map(function (k) {
+        return '<tr><td>' + esc(k) + '</td><td class="c">' + (m.cur.byType[k] || 0) + '</td><td class="c">' + (m.prev.byType[k] || 0) + '</td><td class="c">' + deltaChip(m.cur.byType[k] || 0, m.prev.byType[k] || 0) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+
+    html += '<div class="cmp-box"><h4>حسب الجهة</h4><table class="cmp-table"><thead><tr><th>الجهة</th><th>' + esc(monthLabel(key)) + '</th><th>' + esc(monthLabel(prevMonthKey(key))) + '</th><th>الفرق</th></tr></thead><tbody>' +
+      Object.keys(recipKeys).sort().map(function (k) {
+        return '<tr><td>' + esc(k) + '</td><td class="c">' + (m.cur.byRecip[k] || 0) + '</td><td class="c">' + (m.prev.byRecip[k] || 0) + '</td><td class="c">' + deltaChip(m.cur.byRecip[k] || 0, m.prev.byRecip[k] || 0) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    html += '</div>';
+
+    html += '<div class="cmp-box"><h4>المحافظات: الأكثر ارتفاعًا وانخفاضًا</h4><div class="cmp-flags">' +
+      '<div class="flag up"><span class="flag-t">طلعوا</span>' + (risers.length ? risers.map(function (g) { return '<span class="flag-i">' + esc(g.gov) + ' <b>+' + g.d + '</b></span>'; }).join('') : '<span class="muted small">مفيش ارتفاع</span>') + '</div>' +
+      '<div class="flag down"><span class="flag-t">نزلوا</span>' + (fallers.length ? fallers.map(function (g) { return '<span class="flag-i">' + esc(g.gov) + ' <b>' + g.d + '</b></span>'; }).join('') : '<span class="muted small">مفيش انخفاض</span>') + '</div>' +
+      '</div></div>';
+
+    html += '<div class="cmp-box"><h4>كل المحافظات</h4><div class="cmp-scroll"><table class="cmp-table"><thead><tr><th>المحافظة</th><th>' + esc(monthLabel(key)) + '</th><th>' + esc(monthLabel(prevMonthKey(key))) + '</th><th>الفرق</th></tr></thead><tbody>' +
+      m.govs.map(function (g) {
+        return '<tr data-gov="' + esc(g.gov) + '" class="cmp-row"><td>' + esc(g.gov) + '</td><td class="c">' + g.cur + '</td><td class="c">' + g.prev + '</td><td class="c">' + deltaChip(g.cur, g.prev) + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+
+    box.innerHTML = html;
+  }
+
+  function cmpSummaryText(key) {
+    var m = cmpModel(key), prevKey = prevMonthKey(key);
+    var lines = [];
+    lines.push('تقرير مقارنة شهر ' + monthLabel(key) + ' (مقابل ' + monthLabel(prevKey) + ')');
+    lines.push('الإجمالي: ' + m.cur.total + ' خطاب، والشهر الماضي ' + m.prev.total + ' (الفرق ' + (m.cur.total - m.prev.total > 0 ? '+' : '') + (m.cur.total - m.prev.total) + ')');
+    var types = Object.keys(m.cur.byType).sort();
+    if (types.length) lines.push('حسب النوع: ' + types.map(function (t) { return t + ' ' + (m.cur.byType[t] || 0) + ' (كان ' + (m.prev.byType[t] || 0) + ')'; }).join(' · '));
+    var recs = Object.keys(m.cur.byRecip).sort();
+    if (recs.length) lines.push('حسب الجهة: ' + recs.map(function (t) { return t + ' ' + (m.cur.byRecip[t] || 0) + ' (كان ' + (m.prev.byRecip[t] || 0) + ')'; }).join(' · '));
+    var risers = m.govs.filter(function (g) { return g.d > 0; }).slice(0, 3);
+    var fallers = m.govs.filter(function (g) { return g.d < 0; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3);
+    if (risers.length) lines.push('أعلى ارتفاع: ' + risers.map(function (g) { return g.gov + ' +' + g.d; }).join('، '));
+    if (fallers.length) lines.push('أعلى انخفاض: ' + fallers.map(function (g) { return g.gov + ' ' + g.d; }).join('، '));
+    return lines.join('\n');
+  }
+
+  function cmpCopy() {
+    var key = ($('cmpMonth') && $('cmpMonth').value) || monthKeyOf(new Date());
+    var txt = cmpSummaryText(key);
+    var done = function () { toast('اتنسخ الملخص، تقدر تلصقه في واتساب أو ميل', 'ok'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt, done); });
+    } else fallbackCopy(txt, done);
+  }
+
+  function fallbackCopy(txt, done) {
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { toast('مقدرتش أنسخ، جرّب من المتصفح', 'err'); }
+    document.body.removeChild(ta);
+  }
+
+  function printCmp() {
+    var key = ($('cmpMonth') && $('cmpMonth').value) || monthKeyOf(new Date());
+    var prevKey = prevMonthKey(key);
+    var m = cmpModel(key);
+    var root = $('printRoot');
+    if (!root) return;
+    var today = new Date().toLocaleDateString('ar-EG', { day: '2-digit', month: 'long', year: 'numeric' });
+    var page = el('div', 'report-page cmp-report');
+    var typeRows = Object.keys(m.cur.byType).concat(Object.keys(m.prev.byType)).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
+    var recipRows = Object.keys(m.cur.byRecip).concat(Object.keys(m.prev.byRecip)).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
+    var html = '';
+    html += '<div class="rp-header"><div class="rp-head-top"><div class="rp-org">الإدارة العامة لمأمونية مياه الشرب والصرف الصحي</div>' +
+      '<div class="rp-dept">إدارة توكيد الاستدامة</div>' +
+      '<div class="rp-title-row"><div class="rp-title">تقرير مقارنة شهري — ' + esc(monthLabel(key)) + ' مقابل ' + esc(monthLabel(prevKey)) + '</div>' +
+      '<div class="rp-meta">تاريخ التقرير: ' + esc(today) + '</div></div></div>' +
+      '<div class="rp-summary">' +
+      '<div class="rp-sum-item n"><div class="rp-sum-lbl">' + esc(monthLabel(key)) + '</div><div class="rp-sum-val">' + m.cur.total + '</div></div>' +
+      '<div class="rp-sum-item n"><div class="rp-sum-lbl">' + esc(monthLabel(prevKey)) + '</div><div class="rp-sum-val">' + m.prev.total + '</div></div>' +
+      '<div class="rp-sum-item w"><div class="rp-sum-lbl">الفرق</div><div class="rp-sum-val">' + (m.cur.total - m.prev.total > 0 ? '+' : '') + (m.cur.total - m.prev.total) + '</div></div>' +
+      '<div class="rp-sum-item s"><div class="rp-sum-lbl">محافظات الشهر</div><div class="rp-sum-val">' + Object.keys(m.cur.byGov).length + '</div></div>' +
+      '</div></div>';
+    html += '<div class="cmp-print-grid">';
+    html += '<div><h3 class="rp-h3">حسب النوع</h3><table class="rp-cmp"><thead><tr><th>النوع</th><th>' + esc(monthLabel(key)) + '</th><th>' + esc(monthLabel(prevKey)) + '</th><th>الفرق</th></tr></thead><tbody>' +
+      typeRows.map(function (k) { return '<tr><td>' + esc(k) + '</td><td class="c">' + (m.cur.byType[k] || 0) + '</td><td class="c">' + (m.prev.byType[k] || 0) + '</td><td class="c">' + deltaChip(m.cur.byType[k] || 0, m.prev.byType[k] || 0) + '</td></tr>'; }).join('') +
+      '</tbody></table>';
+    html += '<h3 class="rp-h3">حسب الجهة</h3><table class="rp-cmp"><thead><tr><th>الجهة</th><th>' + esc(monthLabel(key)) + '</th><th>' + esc(monthLabel(prevKey)) + '</th><th>الفرق</th></tr></thead><tbody>' +
+      recipRows.map(function (k) { return '<tr><td>' + esc(k) + '</td><td class="c">' + (m.cur.byRecip[k] || 0) + '</td><td class="c">' + (m.prev.byRecip[k] || 0) + '</td><td class="c">' + deltaChip(m.cur.byRecip[k] || 0, m.prev.byRecip[k] || 0) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>';
+    html += '<div><h3 class="rp-h3">المحافظات</h3><table class="rp-cmp"><thead><tr><th>المحافظة</th><th>' + esc(monthLabel(key)) + '</th><th>' + esc(monthLabel(prevKey)) + '</th><th>الفرق</th></tr></thead><tbody>' +
+      m.govs.map(function (g) { return '<tr><td>' + esc(g.gov) + '</td><td class="c">' + g.cur + '</td><td class="c">' + g.prev + '</td><td class="c">' + deltaChip(g.cur, g.prev) + '</td></tr>'; }).join('') +
+      '</tbody></table></div>';
+    html += '</div>';
+    page.innerHTML = html;
+    root.innerHTML = '';
+    root.appendChild(page);
+    document.body.classList.add('printing-report');
+    window.print();
+    setTimeout(function () { document.body.classList.remove('printing-report'); }, 800);
+  }
+
+  function bindCmp() {
+    if ($('cmpMonth')) $('cmpMonth').addEventListener('change', renderCmp);
+    if ($('cmpCopy')) $('cmpCopy').addEventListener('click', cmpCopy);
+    if ($('cmpPrint')) $('cmpPrint').addEventListener('click', printCmp);
+  }
+
   /* ---------------- rendering ---------------- */
   function renderAll() {
     refreshOptions();
     renderDashboard();
+    renderCmp();
     renderMap();
     renderTable();
     renderChips();
@@ -1414,6 +1591,7 @@
     bindDashboard();
     bindMap();
     bindNl();
+    bindCmp();
     $('loginForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var v = $('passwordInput').value;
