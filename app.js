@@ -783,17 +783,21 @@
     '<th style="width:24mm">تاريخ الإرسال</th>' +
     '</tr></thead><tbody>';
 
-  function measureReport() {
+  function measureReport(sample) {
     var root = $('printRoot');
     root.style.display = 'block';
     root.style.position = 'absolute';
     root.style.top = '-20000px';
     root.style.left = '0';
+    var L = sample || { letter_no: 'ERWA-305', system_name: 'x', plan_code: 'WSP0125260115028', issue_no: '01', system_type: 'صرف صحي', recipient: 'الجهاز التنظيمي', date: '2026-11-03' };
+    var probeRow = '<tr><td class="c">1</td><td class="c">' + esc(L.letter_no) + '</td><td>' + esc(L.system_name) + '</td>' +
+      '<td class="c">' + esc(L.plan_code) + '</td><td class="c">' + esc(L.issue_no) + '</td>' +
+      '<td>' + typeBadge(L.system_type) + '</td><td>' + esc(L.recipient) + '</td><td class="c">' + fmtDate(L.date) + '</td></tr>';
     var probe = el('div', 'report-page');
     probe.innerHTML = reportHeadFirst([], {}, {}, '') +
       RP_THEAD +
-      '<tr class="rp-section"><td colspan="8">x</td></tr>' +
-      '<tr><td class="c">1</td><td class="c">x</td><td>x</td><td class="c">x</td><td class="c">x</td><td>x</td><td>x</td><td class="c">x</td></tr>' +
+      '<tr class="rp-section"><td colspan="8">القاهرة<span class="sec-count">24 خطاب</span></td></tr>' +
+      probeRow +
       '</tbody></table></div>' +
       '<div class="rp-foot"><span>x</span><span class="pg">x</span></div>';
     root.appendChild(probe);
@@ -841,7 +845,8 @@
       s.rows.forEach(function (l) { blocks.push({ type: 'row', letter: l }); });
     });
 
-    var m = measureReport();
+    var longest = rows.slice().sort(function (a, b) { return String(b.system_name || '').length - String(a.system_name || '').length; })[0];
+    var m = measureReport(longest);
     var SAFETY = 24;
     var availFirst = m.wrapFirst - m.thead - SAFETY;
     var availCont = m.wrapCont - m.thead - SAFETY;
