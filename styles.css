@@ -424,3 +424,28 @@ table.rp-table tbody td{text-align:center}
 table.rp-table td.c{text-align:center}
 table.rp-table tbody td:nth-child(3){white-space:normal;overflow-wrap:anywhere;word-break:break-word}
 table.rp-table tbody td:nth-child(7){white-space:normal;overflow-wrap:anywhere}
+
+/* ===== interactive dashboard ===== */
+.kpi{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(11,53,80,.14)}
+.kpi:active{transform:translateY(0)}
+.hbar{cursor:pointer;border-radius:9px;padding:4px 3px;min-height:34px}
+.hbar:hover,.hbar:active{background:#eef7fb}
+.vbar{cursor:pointer;border-radius:9px;padding:2px 0}
+.vbar:hover,.vbar:active{background:#eef7fb}
+.donut-legend .row{cursor:pointer;border-radius:9px;padding:4px 7px;min-height:34px}
+.donut-legend .row:hover,.donut-legend .row:active{background:#eef7fb}
+.donut circle.seg{cursor:pointer}
+.latest-item{cursor:pointer}
+.chips-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow)}
+.chips-row .lbl{font-size:12px;font-weight:800;color:var(--muted)}
+.chip-filter{display:inline-flex;align-items:center;gap:8px;background:#eaf4f7;border:1px solid #cfe4ec;color:#0b3550;border-radius:999px;padding:5px 8px 5px 12px;font-size:12.5px;font-weight:800}
+.chip-filter button{border:0;background:#0b3550;color:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center}
+.chip-filter button:hover{background:#b42318}
+.chip-clear{border:1px solid #f6cfca;background:var(--danger-bg);color:var(--danger);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer}
+.kpi-list{margin:12px 18px 0;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fbfdff}
+.kpi-list h4{margin:0 0 10px;font-size:12.5px;color:var(--navy);font-weight:800}
+.kpi-list .items{display:flex;flex-wrap:wrap;gap:8px}
+.kpi-list .item{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--ink-2);cursor:pointer;min-height:36px}
+.kpi-list .item:hover,.kpi-list .item:active{border-color:var(--teal);color:var(--teal)}
+.kpi-list .item b{color:var(--navy)}

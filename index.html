@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="styles.css?v=20261219n">
+<link rel="stylesheet" href="styles.css?v=20261219p">
 </head>
 <body>
 
@@ -83,32 +83,34 @@
         <span class="muted small" id="dashUpdated"></span>
       </div>
       <div class="kpi-grid">
-        <div class="kpi kpi-main">
+        <div class="kpi kpi-main" data-kpi="all" title="كل الخطابات">
           <div class="kpi-label">إجمالي الخطابات</div>
           <div class="kpi-value" id="kpiTotal">0</div>
           <div class="kpi-foot" id="kpiTotalFoot">—</div>
         </div>
-        <div class="kpi">
+        <div class="kpi" data-kpi="month" title="خطابات الشهر الحالي">
           <div class="kpi-label">خطابات هذا الشهر</div>
           <div class="kpi-value" id="kpiMonth">0</div>
           <div class="kpi-foot" id="kpiMonthFoot">—</div>
         </div>
-        <div class="kpi">
+        <div class="kpi" data-kpi="week" title="خطابات آخر ٧ أيام">
           <div class="kpi-label">آخر ٧ أيام</div>
           <div class="kpi-value" id="kpiWeek">0</div>
           <div class="kpi-foot" id="kpiWeekFoot">—</div>
         </div>
-        <div class="kpi">
+        <div class="kpi" data-kpi="govs" title="قائمة المحافظات">
           <div class="kpi-label">المحافظات المغطاة</div>
           <div class="kpi-value" id="kpiGovs">0</div>
           <div class="kpi-foot" id="kpiGovsFoot">—</div>
         </div>
-        <div class="kpi">
+        <div class="kpi" data-kpi="recs" title="قائمة جهات الاستلام">
           <div class="kpi-label">جهات الاستلام</div>
           <div class="kpi-value" id="kpiRecipients">0</div>
           <div class="kpi-foot" id="kpiRecipientsFoot">—</div>
         </div>
       </div>
+
+      <div id="kpiList" class="kpi-list hidden"></div>
 
       <div class="dash-grid">
         <div class="dash-card span2">
@@ -275,6 +277,9 @@
       </div>
     </section>
 
+    <!-- شرائح الفلترة النشطة -->
+    <div id="activeFilters" class="chips-row hidden"></div>
+
     <!-- الجدول -->
     <section class="panel" id="tablePanel">
       <div class="panel-head">
@@ -334,6 +339,6 @@
 <div id="toastRoot"></div>
 <div id="printRoot"></div>
 
-<script src="app.js?v=20261219n"></script>
+<script src="app.js?v=20261219p"></script>
 </body>
 </html>

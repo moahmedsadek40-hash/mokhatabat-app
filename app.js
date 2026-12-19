@@ -310,11 +310,139 @@
     });
   }
 
+
+  /* ---------------- dashboard interactions ---------------- */
+  function syncFilterInputs() {
+    ['f_from','f_to','f_recipient','f_system_type','f_governorate','f_issue_no','f_system_name','f_plan_code'].forEach(function (id) {
+      var node = $(id);
+      if (node) node.value = state.filters[id.slice(2)] || '';
+    });
+  }
+
+  function activeChips() {
+    var f = state.filters, out = [];
+    if (f.governorate) out.push({ k: 'governorate', t: 'المحافظة: ' + f.governorate });
+    if (f.system_type) out.push({ k: 'system_type', t: 'نوع الخطة: ' + f.system_type });
+    if (f.recipient) out.push({ k: 'recipient', t: 'الجهة: ' + f.recipient });
+    if (f.from || f.to) out.push({ k: 'range', t: (f.from ? 'من ' + fmtDate(f.from) : '') + (f.to ? ' إلى ' + fmtDate(f.to) : '') });
+    if (f.issue_no) out.push({ k: 'issue_no', t: 'رقم الإصدار: ' + f.issue_no });
+    if (f.system_name) out.push({ k: 'system_name', t: 'الاسم: ' + f.system_name });
+    if (f.plan_code) out.push({ k: 'plan_code', t: 'الكود/الرقم: ' + f.plan_code });
+    return out;
+  }
+
+  function renderChips() {
+    var box = $('activeFilters');
+    if (!box) return;
+    var chips = activeChips();
+    if (!chips.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    box.classList.remove('hidden');
+    box.innerHTML = '<span class="lbl">الفلتر النشط:</span>' +
+      chips.map(function (c) {
+        return '<span class="chip-filter">' + esc(c.t) + '<button type="button" data-clear="' + c.k + '" title="إزالة الفلتر">×</button></span>';
+      }).join('') +
+      (chips.length > 1 ? '<button type="button" class="chip-clear" data-clear="all">مسح كل الفلاتر</button>' : '');
+  }
+
+  function clearFilterKey(k) {
+    if (k === 'range') { state.filters.from = ''; state.filters.to = ''; }
+    else if (k === 'all') { state.filters = { from: '', to: '', recipient: '', system_type: '', governorate: '', issue_no: '', system_name: '', plan_code: '' }; }
+    else { state.filters[k] = ''; }
+    syncFilterInputs();
+    state.page = 1;
+    renderTable();
+    renderChips();
+  }
+
+  function monthBounds(key) {
+    var y = parseInt(key.slice(0, 4), 10), m = parseInt(key.slice(5, 7), 10);
+    var last = new Date(y, m, 0).getDate();
+    return { from: key + '-01', to: key + '-' + String(last).padStart(2, '0') };
+  }
+
+  function applyDashFilter(patch) {
+    state.filters = { from: '', to: '', recipient: '', system_type: '', governorate: '', issue_no: '', system_name: '', plan_code: '' };
+    Object.keys(patch).forEach(function (k) { state.filters[k] = patch[k]; });
+    syncFilterInputs();
+    state.page = 1;
+    renderTable();
+    renderChips();
+    var panel = $('tablePanel');
+    if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function toggleKpiList(kind) {
+    var box = $('kpiList');
+    if (!box) return;
+    if (box.getAttribute('data-kind') === kind && !box.classList.contains('hidden')) {
+      box.classList.add('hidden'); box.innerHTML = ''; box.removeAttribute('data-kind'); return;
+    }
+    var counts = {};
+    state.letters.forEach(function (l) {
+      var key = kind === 'govs' ? normKey(l.governorate) : normKey(l.recipient);
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    var items = Object.keys(counts).map(function (k) { return { k: k, v: counts[k] }; })
+      .sort(function (a, b) { return b.v - a.v; });
+    box.setAttribute('data-kind', kind);
+    box.innerHTML = '<h4>' + (kind === 'govs' ? 'كل المحافظات (' + items.length + ')' : 'كل جهات الاستلام (' + items.length + ')') + '</h4>' +
+      '<div class="items">' + items.map(function (it) {
+        return '<button type="button" class="item" data-' + (kind === 'govs' ? 'gov' : 'recipient') + '="' + esc(it.k) + '">' +
+          esc(it.k) + ' <b>' + it.v + '</b></button>';
+      }).join('') + '</div>';
+    box.classList.remove('hidden');
+  }
+
+  function bindDashboard() {
+    var panel = $('dashboardPanel');
+    if (!panel) return;
+    panel.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-gov],[data-recipient],[data-type],[data-month],[data-kpi]') : null;
+      if (!t) return;
+      if (t.hasAttribute('data-gov')) return applyDashFilter({ governorate: t.getAttribute('data-gov') });
+      if (t.hasAttribute('data-recipient')) return applyDashFilter({ recipient: t.getAttribute('data-recipient') });
+      if (t.hasAttribute('data-type')) return applyDashFilter({ system_type: t.getAttribute('data-type') });
+      if (t.hasAttribute('data-month')) {
+        var b = monthBounds(t.getAttribute('data-month'));
+        return applyDashFilter({ from: b.from, to: b.to });
+      }
+      var kpi = t.getAttribute('data-kpi');
+      if (kpi === 'all') return applyDashFilter({});
+      if (kpi === 'month') {
+        var now = new Date();
+        var key = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+        var mb = monthBounds(key);
+        return applyDashFilter({ from: mb.from, to: mb.to });
+      }
+      if (kpi === 'week') {
+        var d = new Date(Date.now() - 6 * 86400000);
+        var from = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        return applyDashFilter({ from: from, to: todayISO() });
+      }
+      if (kpi === 'govs') return toggleKpiList('govs');
+      if (kpi === 'recs') return toggleKpiList('recs');
+    });
+    var box = $('kpiList');
+    if (box) box.addEventListener('click', function (e) {
+      var it = e.target.closest ? e.target.closest('[data-gov],[data-recipient]') : null;
+      if (!it) return;
+      if (it.hasAttribute('data-gov')) applyDashFilter({ governorate: it.getAttribute('data-gov') });
+      else applyDashFilter({ recipient: it.getAttribute('data-recipient') });
+    });
+    var chips = $('activeFilters');
+    if (chips) chips.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-clear]') : null;
+      if (!b) return;
+      clearFilterKey(b.getAttribute('data-clear'));
+    });
+  }
+
   /* ---------------- rendering ---------------- */
   function renderAll() {
     refreshOptions();
     renderDashboard();
     renderTable();
+    renderChips();
     $('recordsCount').textContent = state.letters.length;
   }
 
@@ -358,7 +486,7 @@
       .sort(function (a, b) { return b.v - a.v; }).slice(0, 10);
     var maxGov = govs.length ? govs[0].v : 1;
     $('chartGovs').innerHTML = govs.length ? govs.map(function (g) {
-      return '<div class="hbar"><span class="lbl" title="' + esc(g.k) + '">' + esc(g.k) + '</span>' +
+      return '<div class="hbar" data-gov="' + esc(g.k) + '" title="' + esc(g.k) + ': ' + g.v + ' خطاب"><span class="lbl">' + esc(g.k) + '</span>' +
         '<span class="track"><span class="fill" style="width:' + Math.max(4, Math.round(g.v / maxGov * 100)) + '%"></span></span>' +
         '<span class="val">' + g.v + '</span></div>';
     }).join('') : '<div class="muted small">لا توجد بيانات</div>';
@@ -368,7 +496,7 @@
       .sort(function (a, b) { return b.v - a.v; }).slice(0, 5);
     var maxRec = recs.length ? recs[0].v : 1;
     $('chartRecipients').innerHTML = recs.length ? recs.map(function (g) {
-      return '<div class="hbar"><span class="lbl" title="' + esc(g.k) + '">' + esc(g.k) + '</span>' +
+      return '<div class="hbar" data-recipient="' + esc(g.k) + '" title="' + esc(g.k) + ': ' + g.v + ' خطاب"><span class="lbl">' + esc(g.k) + '</span>' +
         '<span class="track"><span class="fill" style="width:' + Math.max(4, Math.round(g.v / maxRec * 100)) + '%"></span></span>' +
         '<span class="val">' + g.v + '</span></div>';
     }).join('') : '<div class="muted small">لا توجد بيانات</div>';
@@ -387,7 +515,7 @@
         var frac = t.v / total;
         var len = frac * c;
         var col = typeColors[t.k] || palette[i % palette.length];
-        svg += '<circle cx="66" cy="66" r="' + r + '" stroke="' + col + '" stroke-dasharray="' + len + ' ' + (c - len) + '" stroke-dashoffset="' + (-offset) + '"></circle>';
+        svg += '<circle class="seg" data-type="' + esc(t.k) + '" cx="66" cy="66" r="' + r + '" stroke="' + col + '" stroke-dasharray="' + len + ' ' + (c - len) + '" stroke-dashoffset="' + (-offset) + '"><title>' + esc(t.k) + ': ' + t.v + ' خطاب</title></circle>';
         offset += len;
       });
     }
@@ -396,7 +524,7 @@
     var legend = types.map(function (t, i) {
       var col = typeColors[t.k] || palette[i % palette.length];
       var pct = total ? (t.v / total * 100).toFixed(1) : '0.0';
-      return '<div class="row"><span class="sw" style="background:' + col + '"></span>' +
+      return '<div class="row" data-type="' + esc(t.k) + '" title="' + esc(t.k) + ': ' + t.v + ' خطاب (' + pct + '%)"><span class="sw" style="background:' + col + '"></span>' +
         '<span class="nm">' + esc(t.k) + '</span><span class="pc">' + t.v + ' · ' + pct + '%</span></div>';
     }).join('');
     $('chartTypes').innerHTML = svg + '<div class="donut-legend">' + (legend || '<div class="muted small">لا توجد بيانات</div>') + '</div>';
@@ -411,7 +539,7 @@
     var maxM = Math.max.apply(null, months.map(function (m) { return m.v; }).concat([1]));
     $('chartMonths').innerHTML = months.map(function (m) {
       var h = m.v ? Math.max(6, Math.round(m.v / maxM * 100)) : 0;
-      return '<div class="vbar"><div class="bar-wrap"><div class="bar' + (m.v ? '' : ' zero') + '" style="height:' + h + '%" title="' + m.v + ' خطاب"></div></div>' +
+      return '<div class="vbar" data-month="' + m.key + '" title="' + m.label + ' ' + m.key.slice(0, 4) + ': ' + m.v + ' خطاب"><div class="bar-wrap"><div class="bar' + (m.v ? '' : ' zero') + '" style="height:' + h + '%"></div></div>' +
         '<div class="bv">' + (m.v || '') + '</div><div class="bl">' + m.lbl + '</div></div>';
     }).join('');
 
@@ -991,6 +1119,7 @@
 
   /* ---------------- ui bindings ---------------- */
   function bindUI() {
+    bindDashboard();
     $('loginForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var v = $('passwordInput').value;
@@ -1042,6 +1171,7 @@
         state.filters[key] = node.value;
         state.page = 1;
         renderTable();
+        renderChips();
       });
     });
 
@@ -1062,6 +1192,7 @@
         state.filters.to = todayISO();
         state.page = 1;
         renderTable();
+        renderChips();
       });
     });
 
@@ -1070,6 +1201,7 @@
       ['f_from', 'f_to', 'f_recipient', 'f_system_type', 'f_governorate', 'f_issue_no', 'f_system_name', 'f_plan_code'].forEach(function (id) { $(id).value = ''; });
       state.page = 1;
       renderTable();
+      renderChips();
     });
 
     $('btnPrint').addEventListener('click', printReport);
