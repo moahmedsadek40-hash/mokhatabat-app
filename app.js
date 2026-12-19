@@ -1319,6 +1319,212 @@
     download('mokhatabat-backup-' + todayISO() + '.json', JSON.stringify(rows, null, 2), 'application/json;charset=utf-8');
     toast('تم تصدير نسخة JSON', 'ok');
   }
+
+  /* XLSX-BEGIN */
+  var XLSX_CRC = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+    return t;
+  })();
+  function xlsxCrc32(u8) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < u8.length; i++) c = XLSX_CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function xlsxUtf8(str) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+    var out = [], i, c;
+    for (i = 0; i < str.length; i++) {
+      c = str.charCodeAt(i);
+      if (c < 128) out.push(c);
+      else if (c < 2048) out.push(192 | (c >> 6), 128 | (c & 63));
+      else out.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63));
+    }
+    return new Uint8Array(out);
+  }
+  function xlsxZip(files) {
+    var parts = [], central = [], offset = 0;
+    files.forEach(function (f) {
+      var nameBytes = xlsxUtf8(f.name), data = f.data, crc = xlsxCrc32(data);
+      var lh = new Uint8Array(30 + nameBytes.length), dv = new DataView(lh.buffer);
+      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true);
+      dv.setUint16(8, 0, true); dv.setUint16(10, 0, true); dv.setUint16(12, 0, true);
+      dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
+      dv.setUint16(26, nameBytes.length, true); dv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      parts.push(lh, data);
+      var ch = new Uint8Array(46 + nameBytes.length), dv2 = new DataView(ch.buffer);
+      dv2.setUint32(0, 0x02014b50, true); dv2.setUint16(4, 20, true); dv2.setUint16(6, 20, true);
+      dv2.setUint16(8, 0x0800, true); dv2.setUint16(10, 0, true); dv2.setUint16(12, 0, true); dv2.setUint16(14, 0, true);
+      dv2.setUint32(16, crc, true); dv2.setUint32(20, data.length, true); dv2.setUint32(24, data.length, true);
+      dv2.setUint16(28, nameBytes.length, true); dv2.setUint16(30, 0, true); dv2.setUint16(32, 0, true);
+      dv2.setUint16(34, 0, true); dv2.setUint16(36, 0, true); dv2.setUint32(38, 0, true);
+      dv2.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      central.push(ch);
+      offset += lh.length + data.length;
+    });
+    var cdSize = central.reduce(function (a, b) { return a + b.length; }, 0);
+    var end = new Uint8Array(22), dv3 = new DataView(end.buffer);
+    dv3.setUint32(0, 0x06054b50, true); dv3.setUint16(8, files.length, true); dv3.setUint16(10, files.length, true);
+    dv3.setUint32(12, cdSize, true); dv3.setUint32(16, offset, true);
+    var out = new Uint8Array(offset + cdSize + 22), p = 0;
+    parts.forEach(function (x) { out.set(x, p); p += x.length; });
+    central.forEach(function (x) { out.set(x, p); p += x.length; });
+    out.set(end, p);
+    return out;
+  }
+  function xesc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function xcol(i) { var s = ''; i = i + 1; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - m) / 26); } return s; }
+
+  var XLSX_STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<fonts count="5">' +
+    '<font><sz val="11"/><name val="Calibri"/></font>' +
+    '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
+    '<font><b/><sz val="14"/><color rgb="FF0B3550"/><name val="Calibri"/></font>' +
+    '<font><b/><sz val="11"/><color rgb="FF0B3550"/><name val="Calibri"/></font>' +
+    '<font><sz val="10"/><color rgb="FF5B6B7A"/><name val="Calibri"/></font>' +
+    '</fonts>' +
+    '<fills count="8">' +
+    '<fill><patternFill patternType="none"/></fill>' +
+    '<fill><patternFill patternType="gray125"/></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FF0B3550"/><bgColor indexed="64"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFEEF5F9"/><bgColor indexed="64"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFEAF4FB"/><bgColor indexed="64"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFE9F7F1"/><bgColor indexed="64"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFF9F0E2"/><bgColor indexed="64"/></patternFill></fill>' +
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/><bgColor indexed="64"/></patternFill></fill>' +
+    '</fills>' +
+    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' +
+    '<border><left style="thin"><color rgb="FFD7E3EC"/></left><right style="thin"><color rgb="FFD7E3EC"/></right>' +
+    '<top style="thin"><color rgb="FFD7E3EC"/></top><bottom style="thin"><color rgb="FFD7E3EC"/></bottom><diagonal/></border></borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="10">' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="3" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="3" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+    '</cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+    '</styleSheet>';
+
+  function xlsxCell(ref, style, value, isNum) {
+    if (isNum) return '<c r="' + ref + '" s="' + style + '"><v>' + value + '</v></c>';
+    return '<c r="' + ref + '" s="' + style + '" t="inlineStr"><is><t xml:space="preserve">' + xesc(value) + '</t></is></c>';
+  }
+
+  function buildXlsxBytes(rows) {
+    var cols = [
+      { t: '#', w: 6, s: 3 },
+      { t: 'رقم الخطاب', w: 18, s: 9 },
+      { t: 'اسم الخطة / النظام', w: 40, s: 2 },
+      { t: 'كود الخطة', w: 24, s: 3 },
+      { t: 'رقم الإصدار', w: 13, s: 3 },
+      { t: 'نوع الخطة', w: 16, s: 3 },
+      { t: 'المحافظة', w: 16, s: 2 },
+      { t: 'الجهة المرسل إليها', w: 23, s: 2 },
+      { t: 'تاريخ الإرسال', w: 14, s: 3 }
+    ];
+    var lastCol = xcol(cols.length - 1);
+    var byType = {};
+    rows.forEach(function (l) { var k = normKey(l.system_type) || 'غير محدد'; byType[k] = (byType[k] || 0) + 1; });
+    var today = new Date().toLocaleDateString('ar-EG', { day: '2-digit', month: 'long', year: 'numeric' });
+    var title = 'الإدارة العامة لمأمونية مياه الشرب والصرف الصحي — سجل المخاطبات';
+    var sub = 'تاريخ التصدير: ' + today + ' · عدد السجلات: ' + rows.length +
+      ' · ' + Object.keys(byType).map(function (k) { return k + ' ' + byType[k]; }).join(' · ');
+
+    var xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' +
+      '<dimension ref="A1:' + lastCol + (rows.length + 4) + '"/>' +
+      '<sheetViews><sheetView rightToLeft="1" tabSelected="1" workbookViewId="0">' +
+      '<pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+      '<sheetFormatPr defaultRowHeight="18"/>' +
+      '<cols>' + cols.map(function (c, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + c.w + '" customWidth="1"/>'; }).join('') + '</cols>' +
+      '<sheetData>';
+
+    xml += '<row r="1" ht="26" customHeight="1">' + xlsxCell('A1', 4, title) + '</row>';
+    xml += '<row r="2" ht="20" customHeight="1">' + xlsxCell('A2', 5, sub) + '</row>';
+    xml += '<row r="3" ht="8" customHeight="1"></row>';
+    xml += '<row r="4" ht="36" customHeight="1">' + cols.map(function (c, i) { return xlsxCell(xcol(i) + '4', 1, c.t); }).join('') + '</row>';
+
+    rows.forEach(function (l, idx) {
+      var r = idx + 5;
+      var typeStyle = 3;
+      var t = normKey(l.system_type);
+      if (t === 'مياه') typeStyle = 6; else if (t === 'صرف صحي') typeStyle = 7; else if (t === 'حمأة') typeStyle = 8;
+      xml += '<row r="' + r + '">' +
+        xlsxCell('A' + r, 3, idx + 1, true) +
+        xlsxCell('B' + r, 9, l.letter_no || '') +
+        xlsxCell('C' + r, 2, l.system_name || '') +
+        xlsxCell('D' + r, 3, l.plan_code || '') +
+        xlsxCell('E' + r, 3, l.issue_no || '') +
+        xlsxCell('F' + r, typeStyle, l.system_type || '') +
+        xlsxCell('G' + r, 2, normKey(l.governorate)) +
+        xlsxCell('H' + r, 2, l.recipient || '') +
+        xlsxCell('I' + r, 3, fmtDate(l.date)) +
+        '</row>';
+    });
+    xml += '</sheetData>';
+    xml += '<autoFilter ref="A4:' + lastCol + (rows.length + 4) + '"/>';
+    xml += '<mergeCells count="2"><mergeCell ref="A1:' + lastCol + '1"/><mergeCell ref="A2:' + lastCol + '2"/></mergeCells>';
+    xml += '<printOptions horizontalCentered="1"/>';
+    xml += '<pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="0"/>';
+    xml += '</worksheet>';
+
+    var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '</Types>';
+    var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      '</Relationships>';
+    var workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheets><sheet name="سجل المخاطبات" sheetId="1" r:id="rId1"/></sheets></workbook>';
+    var wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      '</Relationships>';
+
+    return xlsxZip([
+      { name: '[Content_Types].xml', data: xlsxUtf8(contentTypes) },
+      { name: '_rels/.rels', data: xlsxUtf8(rels) },
+      { name: 'xl/workbook.xml', data: xlsxUtf8(workbook) },
+      { name: 'xl/_rels/workbook.xml.rels', data: xlsxUtf8(wbRels) },
+      { name: 'xl/styles.xml', data: xlsxUtf8(XLSX_STYLES) },
+      { name: 'xl/worksheets/sheet1.xml', data: xlsxUtf8(xml) }
+    ]);
+  }
+
+  function exportXlsx() {
+    var rows = sorted(filtered());
+    if (!rows.length) { toast('لا توجد سجلات لتصديرها', 'err'); return; }
+    try {
+      var bytes = buildXlsxBytes(rows);
+      download('mokhatabat-' + todayISO() + '.xlsx', bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      toast('تم تصدير ملف Excel منسق (' + rows.length + ' سجل)', 'ok');
+    } catch (e) {
+      toast('مقدرتش أجهز ملف Excel، جرّب تاني', 'err');
+    }
+  }
+  /* XLSX-END */
+
   function exportCSV() {
     var rows = sorted(filtered());
     var head = ['رقم الخطاب', 'اسم الخطة / النظام', 'كود الخطة', 'رقم الإصدار', 'نوع الخطة', 'المحافظة', 'الجهة المرسل إليها', 'تاريخ الإرسال', 'ملاحظات'];
@@ -1690,6 +1896,7 @@
     $('btnPrint').addEventListener('click', printReport);
     $('btnExportJson').addEventListener('click', exportJSON);
     $('btnExportCsv').addEventListener('click', exportCSV);
+    if ($('btnExportXlsx')) $('btnExportXlsx').addEventListener('click', exportXlsx);
     $('importFile').addEventListener('change', function (e) {
       var f = e.target.files && e.target.files[0];
       if (f) importJSON(f);
@@ -1763,7 +1970,7 @@
     });
   }
 
-  window.__mokh = { buildReport: buildReport, state: state, filtered: filtered, sorted: sorted, nlParse: nlParse, nlApply: nlApply };
+  window.__mokh = { buildReport: buildReport, state: state, filtered: filtered, sorted: sorted, nlParse: nlParse, nlApply: nlApply, buildXlsxBytes: buildXlsxBytes };
 
   document.addEventListener('DOMContentLoaded', boot);
 })();
