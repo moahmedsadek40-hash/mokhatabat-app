@@ -577,3 +577,20 @@ table.rp-table tbody td:nth-child(7){white-space:normal;overflow-wrap:anywhere}
 .warn-table{width:100%;border-collapse:collapse;font-size:11.5px;background:#fff;border-radius:8px;overflow:hidden}
 .warn-table th{background:#f6f1e4;color:#6b5320;font-weight:800;padding:5px 8px;text-align:right;white-space:nowrap}
 .warn-table td{padding:5px 8px;border-top:1px solid #efe7d5;font-weight:700;color:#33465a}
+
+/* القوائم القابلة للتعديل */
+.lists-box{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.lists-title{font-size:13.5px;font-weight:900;color:var(--navy);margin-bottom:6px}
+.list-group{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fbfdff}
+.list-group-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:900;color:var(--navy);margin-bottom:8px}
+.list-items{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.list-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.list-chip b.used{background:#eaf4f7;color:#0b3550;border-radius:999px;padding:1px 7px;font-size:11px}
+.list-act{border:1px solid #dbe6ee;background:#fff;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;color:#0b3550;cursor:pointer;font-family:inherit}
+.list-act:hover{border-color:var(--teal);color:var(--teal)}
+.list-act.del{color:#b42318;border-color:#f6cfca;padding:3px 8px;font-size:13px;line-height:1}
+.list-act.del:hover{background:#fdeceb}
+.list-add{display:flex;gap:8px}
+.list-add input{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;font-family:inherit;font-size:12.5px;min-height:38px}
+.list-add input:focus{outline:none;border-color:var(--teal)}
+@media (max-width:760px){ .list-add{flex-wrap:wrap} .list-add input{flex:1 1 100%} }

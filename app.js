@@ -26,6 +26,7 @@
     letters: [],
     filters: { from: '', to: '', recipient: '', system_type: '', governorate: '', issue_no: '', system_name: '', plan_code: '' },
     exactGov: false,
+    lists: { type: [], recipient: [], governorate: [] },
     sort: { key: 'date', dir: 'desc' },
     page: 1,
     pageSize: 5,
@@ -211,6 +212,7 @@
       state.letters = Array.isArray(rows) ? rows : [];
       state.selected = {};
       renderAll();
+      loadLists();
       loadBackupInfo();
       state.loading = false;
     }).catch(function (e) {
@@ -251,9 +253,9 @@
   }
 
   /* ---------------- options ---------------- */
-  function allTypes() { return uniq(DEFAULT_TYPES.concat(state.letters.map(function (l) { return l.system_type; }))); }
-  function allRecipients() { return uniq(DEFAULT_RECIPIENTS.concat(state.letters.map(function (l) { return l.recipient; }))); }
-  function allGovs() { return uniq(DEFAULT_GOVS.concat(state.letters.map(function (l) { return normKey(l.governorate); }))); }
+  function allTypes() { return uniq((state.lists.type || []).concat(DEFAULT_TYPES).concat(state.letters.map(function (l) { return l.system_type; }))); }
+  function allRecipients() { return uniq((state.lists.recipient || []).concat(DEFAULT_RECIPIENTS).concat(state.letters.map(function (l) { return l.recipient; }))); }
+  function allGovs() { return uniq((state.lists.governorate || []).concat(DEFAULT_GOVS).concat(state.letters.map(function (l) { return normKey(l.governorate); }))); }
 
   function fillSelect(sel, values, keepFirst) {
     var current = sel.value;
@@ -2069,6 +2071,143 @@
     });
   }
 
+
+  /* ---------------- القوائم القابلة للتعديل ---------------- */
+  var LIST_LABELS = { type: 'أنواع الخطط', recipient: 'جهات الاستلام', governorate: 'المحافظات' };
+  var LIST_FIELDS = { type: 'system_type', recipient: 'recipient', governorate: 'governorate' };
+
+  function loadLists() {
+    if (!state.token) return Promise.resolve();
+    return rpc('lists_get', { p_token: state.token }).then(function (rows) {
+      var out = { type: [], recipient: [], governorate: [] };
+      (Array.isArray(rows) ? rows : []).forEach(function (r) {
+        if (r && out[r.kind] && r.value) out[r.kind].push(r.value);
+      });
+      state.lists = out;
+      refreshOptions();
+      renderMap();
+    }).catch(function () { /* نحتفل بالقديم */ });
+  }
+
+  function lettersUsing(kind, value) {
+    var field = LIST_FIELDS[kind];
+    return state.letters.filter(function (l) {
+      var v = field === 'governorate' ? normKey(l.governorate) : String(l[field] == null ? '' : l[field]).trim();
+      return v === String(value).trim();
+    });
+  }
+
+  function listsSectionHTML() {
+    var kinds = ['type', 'recipient', 'governorate'];
+    return '<div class="lists-box"><div class="lists-title">القوائم القابلة للتعديل</div>' +
+      '<div class="muted small" style="margin-bottom:10px">أي إضافة أو تعديل هنا بيظهر فورًا في القوائم المنسدلة والفلاتر والتقارير.</div>' +
+      kinds.map(function (kind) {
+        var items = (state.lists[kind] || []).slice();
+        return '<div class="list-group" data-kind="' + kind + '">' +
+          '<div class="list-group-head"><span>' + LIST_LABELS[kind] + '</span><span class="muted small">' + items.length + '</span></div>' +
+          '<div class="list-items">' + (items.length ? items.map(function (v) {
+            var used = lettersUsing(kind, v).length;
+            return '<span class="list-chip">' + esc(v) + (used ? ' <b class="used">' + used + '</b>' : '') +
+              '<button type="button" class="list-act" data-list-rename="' + esc(kind) + '" data-list-value="' + esc(v) + '" title="تعديل الاسم">تعديل</button>' +
+              '<button type="button" class="list-act del" data-list-delete="' + esc(kind) + '" data-list-value="' + esc(v) + '" title="حذف">×</button>' +
+              '</span>';
+          }).join('') : '<span class="muted small">فاضية</span>') + '</div>' +
+          '<div class="list-add"><input type="text" id="add_' + kind + '" placeholder="أضف ' + LIST_LABELS[kind].slice(0, -1) + ' جديد…"><button type="button" class="btn soft outline small" data-list-add="' + kind + '">إضافة</button></div>' +
+          '</div>';
+      }).join('') + '</div>';
+  }
+
+  function listAdd(kind) {
+    var input = document.getElementById('add_' + kind);
+    var val = input ? input.value.trim() : '';
+    if (!val) { toast('اكتب الاسم الأول', 'err'); return; }
+    if ((state.lists[kind] || []).some(function (v) { return v === val; })) { toast('الاسم موجود بالفعل', 'err'); return; }
+    rpc('lists_add', { p_token: state.token, p_kind: kind, p_value: val }).then(function () {
+      toast('اتضاف «' + val + '»', 'ok');
+      return loadLists();
+    }).then(function () { refreshSettingsLists(); }).catch(function (e) { toast('تعذر الإضافة: ' + e.message, 'err'); });
+  }
+
+  function listDelete(kind, value) {
+    var used = lettersUsing(kind, value);
+    if (used.length) {
+      confirmModal('مش هينفع نحذف «' + value + '»',
+        'الاسم ده مستخدم في <b>' + used.length + '</b> خطاب' + (used.length === 1 ? '' : '') + '. لو حذفته هتفضل الخطابات بنفس الاسم ومش هيبان في القوائم.<br><br>' +
+        'الأنسب: عدّل الاسم بدل ما تحذفه (زرار «تعديل») علشان الخطابات القديمة تتحدث معاه، أو غيّر الخطابات الأول.',
+        'تمام', function () { }, false);
+      return;
+    }
+    rpc('lists_delete', { p_token: state.token, p_kind: kind, p_value: value }).then(function () {
+      toast('اتحذف «' + value + '»', 'ok');
+      return loadLists();
+    }).then(function () { refreshSettingsLists(); }).catch(function (e) { toast('تعذر الحذف: ' + e.message, 'err'); });
+  }
+
+  function listRename(kind, value) {
+    var back = openModal('تعديل «' + value + '»',
+      '<div class="field"><label>الاسم الجديد</label><input type="text" id="renameInput" value="' + esc(value) + '"></div>' +
+      '<p class="muted small" style="margin:8px 0 0">لو فيه خطابات مسجلة بالاسم القديم، هنسألك قبل ما نحدثها.</p>',
+      '<button class="btn light" data-close="1" style="color:#41586c;border-color:#dde6ee;background:#fff">إلغاء</button>' +
+      '<button class="btn primary" id="renameOk">حفظ الاسم</button>');
+    back.querySelector('#renameOk').addEventListener('click', function () {
+      var nv = back.querySelector('#renameInput').value.trim();
+      if (!nv) { toast('اكتب الاسم الجديد', 'err'); return; }
+      if (nv === value) { closeModal(); return; }
+      closeModal();
+      var used = lettersUsing(kind, value);
+      var proceed = function () {
+        var chain = Promise.resolve();
+        used.forEach(function (l) {
+          chain = chain.then(function () {
+            var data = {
+              system_name: l.system_name || '', system_type: l.system_type || '', recipient: l.recipient || '',
+              letter_no: l.letter_no || '', plan_code: l.plan_code || '', issue_no: l.issue_no || '',
+              governorate: normKey(l.governorate), date: String(l.date || '').slice(0, 10), notes: l.notes || ''
+            };
+            data[LIST_FIELDS[kind]] = nv;
+            return rpc('letters_save', { p_token: state.token, p_id: l.id, p_data: data });
+          });
+        });
+        return chain.then(function () {
+          return rpc('lists_add', { p_token: state.token, p_kind: kind, p_value: nv });
+        }).then(function () {
+          return rpc('lists_delete', { p_token: state.token, p_kind: kind, p_value: value });
+        }).then(function () {
+          toast('اتعدل الاسم' + (used.length ? ' واتحدث ' + used.length + ' خطاب' : ''), 'ok');
+          return loadLists();
+        }).then(function () { return loadLetters(true); }).then(function () {
+          refreshSettingsLists();
+        });
+      };
+      if (used.length) {
+        confirmModal('تحديث الخطابات',
+          'الاسم «' + value + '» مستخدم في <b>' + used.length + '</b> خطاب. تحب نغيّره فيهم كلهم للاسم الجديد «' + nv + '»؟',
+          'نعم، حدّث ' + used.length + ' خطاب', proceed, false);
+      } else {
+        proceed();
+      }
+    });
+  }
+
+  function refreshSettingsLists() {
+    var box = document.querySelector('.lists-box');
+    if (!box) return;
+    box.outerHTML = listsSectionHTML();
+    bindListsBox();
+  }
+
+  function bindListsBox() {
+    var box = document.querySelector('.lists-box');
+    if (!box) return;
+    box.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-list-add],[data-list-rename],[data-list-delete]') : null;
+      if (!t) return;
+      if (t.hasAttribute('data-list-add')) return listAdd(t.getAttribute('data-list-add'));
+      if (t.hasAttribute('data-list-rename')) return listRename(t.getAttribute('data-list-rename'), t.getAttribute('data-list-value'));
+      if (t.hasAttribute('data-list-delete')) return listDelete(t.getAttribute('data-list-delete'), t.getAttribute('data-list-value'));
+    });
+  }
+
   /* ---------------- settings ---------------- */
   function openSettings() {
     var html =
@@ -2091,10 +2230,12 @@
       '<div class="warn-box" style="margin-top:16px">' +
         '<strong>تنبيه:</strong> بيانات النظام حساسة (مخاطبات رسمية). إيقاف كلمة المرور يجعل الرابط مفتوحاً لأي شخص يحصل عليه ويستطيع قراءة كل السجلات وتعديلها. لا توقفها إلا لو كنت متأكداً.' +
       '</div>' +
-      '<div class="muted small" style="margin-top:12px">نسخة احتياطية: استخدم زر «تصدير JSON» بصفة دورية واحفظ الملف عندك، لأن النسخ الاحتياطي غير تلقائي.</div>';
+      listsSectionHTML() +
+      '<div class="muted small" style="margin-top:12px">نسخة احتياطية: بتتعمل تلقائيًا كل أسبوع، وتقدر تنزّل أحدث نسخة من زر «تنزيل أحدث نسخة احتياطية» في شريط التصدير.</div>';
 
     var back = openModal('إعدادات النظام', html,
       '<button class="btn light" data-close="1" style="color:#41586c;border-color:#dde6ee;background:#fff">إغلاق</button>');
+    bindListsBox();
 
     back.querySelector('#pwToggle').addEventListener('change', function (e) {
       var on = e.target.checked;
