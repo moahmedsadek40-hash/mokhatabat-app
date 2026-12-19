@@ -211,6 +211,7 @@
       state.letters = Array.isArray(rows) ? rows : [];
       state.selected = {};
       renderAll();
+      loadBackupInfo();
       state.loading = false;
     }).catch(function (e) {
       state.loading = false;
@@ -1952,6 +1953,58 @@
     setTimeout(function () { window.print(); }, 350);
   }
 
+
+  /* ---------------- النسخة الاحتياطية الأسبوعية ---------------- */
+  function fmtBackupDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso).slice(0, 10);
+    return d.toLocaleDateString('ar-EG', { day: '2-digit', month: 'long', year: 'numeric' }) + ' · ' +
+      d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function loadBackupInfo() {
+    var el = $('backupInfo');
+    if (!el || !state.token) return;
+    el.textContent = 'بجيب بيانات النسخة الاحتياطية…';
+    rpc('backup_info', { p_token: state.token }).then(function (res) {
+      if (res && res.row_count) {
+        state.backupInfo = res;
+        el.textContent = 'أحدث نسخة: ' + fmtBackupDate(res.created_at) + ' · ' + res.row_count + ' سجل';
+      } else {
+        state.backupInfo = null;
+        el.textContent = 'مفيش نسخة احتياطية لسه — أول نسخة بتتعمل تلقائيًا';
+      }
+    }).catch(function () { el.textContent = ''; });
+  }
+
+  function downloadBackup() {
+    if (!state.token) return;
+    var el = $('backupInfo');
+    if (el) el.textContent = 'بجيب النسخة الاحتياطية…';
+    rpc('backup_latest', { p_token: state.token }, 30000).then(function (res) {
+      if (!res || !res.payload) {
+        if (el) el.textContent = 'مفيش نسخة احتياطية لسه';
+        toast('مفيش نسخة احتياطية متاحة لحد دلوقتي — أول نسخة بتتعمل تلقائيًا يوم الجمعة', 'err');
+        return;
+      }
+      var rows = Array.isArray(res.payload) ? res.payload : [];
+      if (!rows.length) {
+        if (el) el.textContent = 'النسخة الاحتياطية فاضية';
+        toast('النسخة الاحتياطية الموجودة فاضية، مش هينزل ملف', 'err');
+        return;
+      }
+      var day = String(res.created_at || '').slice(0, 10) || todayISO();
+      var name = 'mokhatabat-backup-' + day + '-' + rows.length + '.json';
+      download(name, JSON.stringify(rows, null, 2), 'application/json;charset=utf-8');
+      if (el) el.textContent = 'أحدث نسخة: ' + fmtBackupDate(res.created_at) + ' · ' + rows.length + ' سجل';
+      toast('اتنزلت نسخة احتياطية (' + rows.length + ' سجل) بتاريخ ' + fmtBackupDate(res.created_at), 'ok');
+    }).catch(function () {
+      if (el) el.textContent = '';
+      toast('مقدرتش أجيب النسخة الاحتياطية، جرّب تاني', 'err');
+    });
+  }
+
   /* ---------------- settings ---------------- */
   function openSettings() {
     var html =
@@ -2132,6 +2185,7 @@
 
     $('btnPrint').addEventListener('click', printReport);
     $('btnExportJson').addEventListener('click', exportJSON);
+    if ($('btnBackupDownload')) $('btnBackupDownload').addEventListener('click', downloadBackup);
     $('btnExportCsv').addEventListener('click', exportCSV);
     if ($('btnExportXlsx')) $('btnExportXlsx').addEventListener('click', exportXlsx);
     $('importFile').addEventListener('change', function (e) {

@@ -564,3 +564,6 @@ table.rp-table tbody td:nth-child(7){white-space:normal;overflow-wrap:anywhere}
   .ocr-preview{grid-template-columns:1fr}
   .ocr-preview img{max-width:220px}
 }
+
+.backup-line{display:inline-flex;align-items:center;gap:6px;font-weight:700;max-width:100%}
+@media (max-width:760px){ .backup-line{flex:1 1 100%;justify-content:flex-start} }
