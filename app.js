@@ -451,7 +451,7 @@
 
 
   /* ---------------- خريطة مصر ---------------- */
-  var MAP_FILLS = ['#eef2f5', '#d9ece9', '#a9d9d2', '#6cbdb2', '#2f9c90', '#0b6b63'];
+  var MAP_FILLS = ['#dde7ee', '#c9e6e0', '#9dd2c9', '#66b8ac', '#2b968a', '#0a655d'];
 
   function govCounts() {
     var m = {};
