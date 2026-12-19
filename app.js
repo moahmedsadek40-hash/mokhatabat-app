@@ -808,7 +808,9 @@
       thead: probe.querySelector('thead').getBoundingClientRect().height,
       section: probe.querySelector('.rp-section').getBoundingClientRect().height,
       row: probe.querySelector('tbody tr:last-child').getBoundingClientRect().height,
-      foot: probe.querySelector('.rp-foot').getBoundingClientRect().height
+      foot: probe.querySelector('.rp-foot').getBoundingClientRect().height,
+      wrapFirst: probe.querySelector('.rp-table-wrap').getBoundingClientRect().height,
+      wrapCont: probeCont.querySelector('.rp-table-wrap').getBoundingClientRect().height
     };
     probe.remove(); probeCont.remove();
     root.style.position = '';
@@ -840,10 +842,9 @@
     });
 
     var m = measureReport();
-    var PAD = 20 * 96 / 25.4; // 11mm + 9mm
-    var SAFETY = 28;
-    var availFirst = m.page - PAD - m.header - m.thead - m.foot - SAFETY;
-    var availCont = m.page - PAD - m.cont - m.thead - m.foot - SAFETY;
+    var SAFETY = 24;
+    var availFirst = m.wrapFirst - m.thead - SAFETY;
+    var availCont = m.wrapCont - m.thead - SAFETY;
 
     var pages = [], cur = [], used = 0, idx = 0;
     blocks.forEach(function (b) {
