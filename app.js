@@ -918,6 +918,7 @@
   /* ---------------- قراءة الخطاب من صورة (OCR) ---------------- */
   var OCR_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
   var ocrWorker = null;
+  var ocrEngWorker = null;
 
   function ocrSetStatus(txt, kind) {
     var el = $('ocrStatus');
@@ -1032,6 +1033,24 @@
     return out;
   }
 
+
+  function ocrEngExtract(text) {
+    var out = {};
+    var t = String(text || '').replace(/[‘’'`]/g, '').replace(/[|]/g, '1');
+    var code = t.match(/[A-Z]{2,4}\s?\d{8,}/);
+    if (code) out.plan_code = code[0].replace(/\s+/g, '').toUpperCase();
+    var letter = t.match(/[A-Z]{2,5}[\s-]?\d{2,6}/);
+    if (letter) out.letter_no = letter[0].replace(/\s+/g, '-').toUpperCase();
+    var d = t.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);
+    if (d) {
+      var dd = parseInt(d[1], 10), mm = parseInt(d[2], 10), yy = parseInt(d[3], 10);
+      if (yy < 100) yy += 2000;
+      if (dd > 12 && mm <= 12) { var tmp = dd; dd = mm; mm = tmp; }
+      if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31 && yy > 2000 && yy < 2100) out.date = yy + '-' + String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+    }
+    return out;
+  }
+
   function ocrFillForm(data) {
     var map = ['system_name', 'system_type', 'recipient', 'letter_no', 'plan_code', 'issue_no', 'governorate', 'date'];
     var filled = [];
@@ -1060,6 +1079,20 @@
       var data = await ocrRecognize(file);
       var text = data.text || '';
       var parsed = ocrParse(text);
+      var needLatin = !parsed.plan_code || !parsed.letter_no || !parsed.date;
+      if (needLatin) {
+        try {
+          ocrSetStatus('بقرأ الأكواد والأرقام الإنجليزية…', 'muted');
+          if (!ocrEngWorker) ocrEngWorker = await window.Tesseract.createWorker('eng', 1);
+          var engRes = await ocrEngWorker.recognize(file);
+          var engText = (engRes && engRes.data && engRes.data.text) || '';
+          var eng = ocrEngExtract(engText);
+          ['plan_code', 'letter_no', 'date'].forEach(function (k) {
+            if (!parsed[k] && eng[k]) parsed[k] = eng[k];
+            else if (k === 'plan_code' && parsed[k] && !/^[A-Z]{2,4}\d{6,}$/.test(parsed[k]) && eng[k]) parsed[k] = eng[k];
+          });
+        } catch (e) { /* نكمل باللي اتقرأ */ }
+      }
       var filled = ocrFillForm(parsed);
       var conf = Math.round(data.confidence || 0);
       if ($('ocrText')) $('ocrText').textContent = text.trim().slice(0, 1200);
