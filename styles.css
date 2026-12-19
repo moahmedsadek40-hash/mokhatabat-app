@@ -344,7 +344,7 @@ input::placeholder{color:#9aabb9}
 .rp-sum-item:last-child{border-inline-end:0}
 .rp-sum-lbl{font-size:8pt;color:#5b7385;font-weight:700}
 .rp-sum-val{font-size:13pt;font-weight:900;color:#0b3550;line-height:1.4}
-.rp-table-wrap{margin-top:5mm;flex:1;overflow:hidden}
+.rp-table-wrap{margin-top:5mm;flex:1;min-height:0;overflow:hidden}
 table.rp-table{width:100%;border-collapse:collapse;font-size:8.3pt}
 table.rp-table thead th{
   background:#0b3550;color:#fff;font-weight:800;padding:2.2mm 2mm;text-align:right;font-size:8.6pt;

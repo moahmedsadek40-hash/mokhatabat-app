@@ -841,7 +841,7 @@
 
     var m = measureReport();
     var PAD = 20 * 96 / 25.4; // 11mm + 9mm
-    var SAFETY = 10;
+    var SAFETY = 28;
     var availFirst = m.page - PAD - m.header - m.thead - m.foot - SAFETY;
     var availCont = m.page - PAD - m.cont - m.thead - m.foot - SAFETY;
 
