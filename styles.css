@@ -450,3 +450,24 @@ table.rp-table tbody td:nth-child(7){white-space:normal;overflow-wrap:anywhere}
 .kpi-list .item{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--ink-2);cursor:pointer;min-height:36px}
 .kpi-list .item:hover,.kpi-list .item:active{border-color:var(--teal);color:var(--teal)}
 .kpi-list .item b{color:var(--navy)}
+
+/* خريطة مصر */
+.map-wrap{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap;padding:6px 18px 16px}
+.map-canvas{flex:1 1 420px;min-width:280px;max-width:640px}
+.egymap{width:100%;height:auto;display:block}
+.gov-region{cursor:pointer;stroke:#ffffff;stroke-width:.8;transition:fill .15s ease,stroke .12s ease}
+.gov-region:hover{stroke:#0b3550;stroke-width:1.5}
+.gov-region.on{stroke:#0b3550;stroke-width:2}
+.map-side{flex:1 1 190px;min-width:180px;display:flex;flex-direction:column;gap:12px;padding-top:6px}
+.map-legend{display:flex;flex-direction:column;gap:8px}
+.map-legend .lg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.map-legend .lg-step{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--ink-2)}
+.map-legend .lg-step i{width:16px;height:16px;border-radius:4px;display:inline-block;border:1px solid rgba(11,53,80,.14)}
+.map-legend .lg-step i.agg{background:repeating-linear-gradient(45deg,#d9ece9,#d9ece9 3px,#2f9c90 3px,#2f9c90 5px)}
+.map-note{line-height:1.8;margin:0;max-width:280px}
+@media (max-width:760px){
+  .map-wrap{padding:4px 12px 12px;gap:12px}
+  .map-canvas{flex:1 1 100%;max-width:100%}
+  .map-side{flex:1 1 100%;padding-top:0}
+  .map-note{max-width:none}
+}

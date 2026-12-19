@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="styles.css?v=20261219r">
+<link rel="stylesheet" href="styles.css?v=20261219s">
 </head>
 <body>
 
@@ -151,6 +151,25 @@
     </section>
 
     <!-- إضافة خطاب -->
+    <!-- خريطة مصر -->
+    <section class="panel map-panel" id="mapPanel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.4 7-11a7 7 0 1 0-14 0c0 4.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          <span>خريطة مصر</span>
+        </div>
+        <span class="muted small" id="mapSummary"></span>
+      </div>
+      <div class="map-wrap">
+        <div class="map-canvas" id="mapCanvas"></div>
+        <div class="map-side">
+          <div class="map-legend" id="mapLegend"></div>
+          <p class="map-note muted small" id="mapNote"></p>
+        </div>
+      </div>
+    </section>
+
+
     <section class="panel" id="formPanel">
       <div class="panel-head collapsible" data-target="formBody">
         <div class="panel-title">
@@ -339,6 +358,6 @@
 <div id="toastRoot"></div>
 <div id="printRoot"></div>
 
-<script src="app.js?v=20261219r"></script>
+<script src="app.js?v=20261219s"></script>
 </body>
 </html>
