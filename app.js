@@ -1033,12 +1033,12 @@
       if (/اسم\s*(الخطة|النظام|المشروع)|الموضوع|موضوع\s*الخطاب/.test(lines[j])) { nameLine = lines[j].replace(/.*?(اسم\s*(الخطة|النظام|المشروع)|الموضوع|موضوع\s*الخطاب)\s*[:\-]?\s*/, ''); break; }
     }
     if (!nameLine) {
-      var stop = /(بالإشارة|نفيد|نرجو|التكرم|اللازم|الموضوع أعلاه|سيادتكم|أعمال المراجعة|الإحاطة)/;
+      var stop = /(بالإشارة|نفيد|نرجو|التكرم|اللازم|أعلاه|سيادتكم|المراجعة|المذكورة|اتخاذ|الإحاطة|الموضوع)/;
       var cands = lines.filter(function (l) {
         return /(محطة|معالجة|شبكة|نظام|مدينة|قرية|توسعات|رفع|صرف|مياه|خط طرد)/.test(l) && l.length > 8 && !stop.test(l);
       });
       if (!cands.length) {
-        cands = lines.filter(function (l) { return /اسم|الخطة|المشروع/.test(l) && !stop.test(l); })
+        cands = lines.filter(function (l) { return /اسم|الخطة|المشروع/.test(l) && !stop.test(l) && !/(ونرجو|تم الانتهاء)/.test(l); })
           .map(function (l) { return l.replace(/^.*?(اسم|الخطة|المشروع)\s*[:\-]?\s*/, ''); })
           .filter(function (l) { return l.length > 6; });
       }
