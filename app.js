@@ -21,6 +21,7 @@
     passwordEnabled: true,
     letters: [],
     filters: { from: '', to: '', recipient: '', system_type: '', governorate: '', issue_no: '', system_name: '', plan_code: '' },
+    exactGov: false,
     sort: { key: 'date', dir: 'desc' },
     page: 1,
     pageSize: 5,
@@ -283,7 +284,10 @@
       if (f.to && String(l.date).slice(0, 10) > f.to) return false;
       if (f.recipient && l.recipient !== f.recipient) return false;
       if (f.system_type && l.system_type !== f.system_type) return false;
-      if (f.governorate && q(l.governorate).indexOf(q(f.governorate)) === -1) return false;
+      if (f.governorate) {
+        var gv = q(l.governorate), gf = q(f.governorate);
+        if (state.exactGov ? gv !== gf : gv.indexOf(gf) === -1) return false;
+      }
       if (f.issue_no && q(l.issue_no).indexOf(q(f.issue_no)) === -1) return false;
       if (f.system_name && q(l.system_name).indexOf(q(f.system_name)) === -1) return false;
       if (f.plan_code) {
@@ -345,6 +349,7 @@
   }
 
   function clearFilterKey(k) {
+    if (k === 'governorate' || k === 'all') state.exactGov = false;
     if (k === 'range') { state.filters.from = ''; state.filters.to = ''; }
     else if (k === 'all') { state.filters = { from: '', to: '', recipient: '', system_type: '', governorate: '', issue_no: '', system_name: '', plan_code: '' }; }
     else { state.filters[k] = ''; }
@@ -362,6 +367,7 @@
 
   function applyDashFilter(patch) {
     state.filters = { from: '', to: '', recipient: '', system_type: '', governorate: '', issue_no: '', system_name: '', plan_code: '' };
+    state.exactGov = !!patch.governorate;
     Object.keys(patch).forEach(function (k) { state.filters[k] = patch[k]; });
     syncFilterInputs();
     state.page = 1;
@@ -1168,6 +1174,7 @@
       var evt = (node.tagName === 'SELECT') ? 'change' : 'input';
       node.addEventListener(evt, function () {
         var key = id.slice(2);
+        if (key === 'governorate') state.exactGov = false;
         state.filters[key] = node.value;
         state.page = 1;
         renderTable();
