@@ -1035,15 +1035,20 @@
       if (lab && lab[1] && lab[1].trim().length > 5 && !stop.test(lab[1])) { nameLine = lab[1]; break; }
     }
     if (!nameLine) {
-      var cands = lines.filter(function (l) {
-        return /(محطة|معالجة|شبكة|نظام|مدينة|قرية|توسعات|رفع|صرف|مياه|خط طرد)/.test(l) && l.length > 8 && !stop.test(l);
+      var head = /(الإدارة العامة|مأمونية|توكيد الاستدامة)/;
+      var named = lines.filter(function (l) {
+        return /اسم/.test(l) && /(محطة|شبكة|نظام|مدينة|قرية|توسعات|خط طرد|معالجة)/.test(l) && !stop.test(l) && !head.test(l);
       });
-      if (!cands.length) {
-        cands = lines.filter(function (l) { return /اسم|الخطة|المشروع/.test(l) && !stop.test(l) && !/(ونرجو|تم الانتهاء)/.test(l); })
+      if (named.length) nameLine = named[0].replace(/^.*?(محطة|شبكة|نظام|مدينة|قرية|توسعات|خط طرد|معالجة)/, '$1');
+      var cands = lines.filter(function (l) {
+        return /(محطة|معالجة|شبكة|نظام|مدينة|قرية|توسعات|رفع|صرف|مياه|خط طرد)/.test(l) && l.length > 8 && !stop.test(l) && !head.test(l);
+      });
+      if (!nameLine && !cands.length) {
+        cands = lines.filter(function (l) { return /اسم|الخطة|المشروع/.test(l) && !stop.test(l) && !head.test(l); })
           .map(function (l) { return l.replace(/^.*?(اسم|الخطة|المشروع)\s*[:\-]?\s*/, ''); })
           .filter(function (l) { return l.length > 6; });
       }
-      if (cands.length) nameLine = cands.sort(function (a, b) { return b.length - a.length; })[0];
+      if (!nameLine && cands.length) nameLine = cands.sort(function (a, b) { return b.length - a.length; })[0];
     }
     if (nameLine) nameLine = nameLine.replace(/^[^\u0600-\u06FF]*/, '').replace(/\s{2,}/g, ' ').trim();
     if (nameLine && nameLine.length > 3) out.system_name = nameLine.slice(0, 120);
