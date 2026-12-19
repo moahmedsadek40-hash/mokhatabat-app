@@ -539,3 +539,8 @@ table.rp-table tbody td:nth-child(7){white-space:normal;overflow-wrap:anywhere}
   .cmp-tools .btn{flex:1 1 auto}
   .cmp-cards{grid-template-columns:1fr}
 }
+
+@media print{
+  .cmp-report .rp-header,.cmp-report .rp-cont{flex:none}
+  .cmp-print-grid>div{min-width:0}
+}

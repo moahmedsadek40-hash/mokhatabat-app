@@ -891,11 +891,21 @@
       '</tbody></table></div>';
     html += '</div>';
     page.innerHTML = html;
+
+    var page2 = el('div', 'report-page cmp-report');
+    page2.innerHTML = '<div class="rp-cont"><div class="rp-cont-org">الإدارة العامة لمأمونية مياه الشرب والصرف الصحي — إدارة توكيد الاستدامة</div>' +
+      '<div class="rp-cont-sub">تقرير مقارنة شهري — ' + esc(monthLabel(key)) + ' مقابل ' + esc(monthLabel(prevKey)) + ' (تكملة)</div></div>' +
+      '<h3 class="rp-h3">تفصيل المحافظات (' + m.govs.length + ' محافظة)</h3>' +
+      '<table class="rp-cmp"><thead><tr><th>المحافظة</th><th>' + esc(monthLabel(key)) + '</th><th>' + esc(monthLabel(prevKey)) + '</th><th>الفرق</th><th>النسبة</th></tr></thead><tbody>' +
+      m.govs.map(function (g) {
+        var pct = g.prev ? Math.round((g.d / g.prev) * 100) : (g.cur ? 100 : 0);
+        return '<tr><td>' + esc(g.gov) + '</td><td class="c">' + g.cur + '</td><td class="c">' + g.prev + '</td><td class="c">' + (g.d > 0 ? '+' : '') + g.d + '</td><td class="c">' + (g.prev ? (pct > 0 ? '+' : '') + pct + '%' : '—') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+
     root.innerHTML = '';
     root.appendChild(page);
-    document.body.classList.add('printing-report');
+    if (m.govs.length > 8) root.appendChild(page2);
     window.print();
-    setTimeout(function () { document.body.classList.remove('printing-report'); }, 800);
   }
 
   function bindCmp() {
