@@ -397,4 +397,18 @@ td.code{font-weight:700}
 .rp-table .type-badge{font-size:8pt;padding:.3mm 2mm}
 @media print{
   .type-badge{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .report-page, .report-page *{
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important;
+  }
 }
+
+
+/* coloured summary strip in the report */
+.rp-sum-item.w{background:#eaf4fb}
+.rp-sum-item.s{background:#e9f7f1}
+.rp-sum-item.b{background:#f9f0e2}
+.rp-sum-item.n{background:#f4f9fc}
+.rp-sum-item.w .rp-sum-val{color:#0b5f8a}
+.rp-sum-item.s .rp-sum-val{color:#0b6b4f}
+.rp-sum-item.b .rp-sum-val{color:#7a4f12}

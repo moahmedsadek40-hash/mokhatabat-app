@@ -758,11 +758,11 @@
           '</div>' +
         '</div>' +
         '<div class="rp-summary">' +
-          '<div class="rp-sum-item"><div class="rp-sum-lbl">إجمالي الخطابات</div><div class="rp-sum-val">' + rows.length + '</div></div>' +
-          '<div class="rp-sum-item"><div class="rp-sum-lbl">خطط المياه</div><div class="rp-sum-val">' + (byType['مياه'] || 0) + '</div></div>' +
-          '<div class="rp-sum-item"><div class="rp-sum-lbl">الصرف الصحي</div><div class="rp-sum-val">' + (byType['صرف صحي'] || 0) + '</div></div>' +
-          '<div class="rp-sum-item"><div class="rp-sum-lbl">خطط الحمأة</div><div class="rp-sum-val">' + (byType['حمأة'] || 0) + '</div></div>' +
-          '<div class="rp-sum-item"><div class="rp-sum-lbl">المحافظات</div><div class="rp-sum-val">' + Object.keys(byGov).length + '</div></div>' +
+          '<div class="rp-sum-item n"><div class="rp-sum-lbl">إجمالي الخطابات</div><div class="rp-sum-val">' + rows.length + '</div></div>' +
+          '<div class="rp-sum-item w"><div class="rp-sum-lbl">خطط المياه</div><div class="rp-sum-val">' + (byType['مياه'] || 0) + '</div></div>' +
+          '<div class="rp-sum-item s"><div class="rp-sum-lbl">الصرف الصحي</div><div class="rp-sum-val">' + (byType['صرف صحي'] || 0) + '</div></div>' +
+          '<div class="rp-sum-item b"><div class="rp-sum-lbl">خطط الحمأة</div><div class="rp-sum-val">' + (byType['حمأة'] || 0) + '</div></div>' +
+          '<div class="rp-sum-item n"><div class="rp-sum-lbl">المحافظات</div><div class="rp-sum-val">' + Object.keys(byGov).length + '</div></div>' +
         '</div>' +
       '</div>';
   }
