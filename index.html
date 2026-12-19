@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="styles.css?v=20261219u">
+<link rel="stylesheet" href="styles.css?v=20261219v">
 </head>
 <body>
 
@@ -247,6 +247,26 @@
     </section>
 
     <!-- البحث والفلترة -->
+    <!-- البحث باللغة الطبيعية -->
+    <section class="panel nl-panel" id="nlPanel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          <span>بحث بكلامك</span>
+        </div>
+        <span class="muted small">اكتب طلبك عادي: «خطابات وزارة الصحة في الغربية الشهر اللي فات»</span>
+      </div>
+      <div class="nl-body">
+        <div class="nl-row">
+          <input type="search" id="nlInput" class="nl-input" placeholder="مثال: خطابات الصحة في المنوفية الشهر اللي فات" autocomplete="off">
+          <button type="button" class="btn primary" id="nlApply">بحث</button>
+          <button type="button" class="btn soft outline" id="nlReset">تفريغ</button>
+        </div>
+        <div id="nlPreview" class="nl-preview muted small"></div>
+      </div>
+    </section>
+
+
     <section class="panel" id="filtersPanel">
       <div class="panel-head">
         <div class="panel-title">
@@ -358,6 +378,6 @@
 <div id="toastRoot"></div>
 <div id="printRoot"></div>
 
-<script src="app.js?v=20261219u"></script>
+<script src="app.js?v=20261219v"></script>
 </body>
 </html>

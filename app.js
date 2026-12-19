@@ -528,6 +528,203 @@
     });
   }
 
+
+  /* ---------------- البحث باللغة الطبيعية ---------------- */
+  var NL_MONTHS = { 'يناير': 1, 'فبراير': 2, 'مارس': 3, 'ابريل': 4, 'مايو': 5, 'يونيو': 6, 'يوليو': 7, 'اغسطس': 8, 'سبتمبر': 9, 'اكتوبر': 10, 'نوفمبر': 11, 'ديسمبر': 12 };
+
+  var NL_GOVS = [
+    ['القاهرة', ['القاهره', 'قاهرة', 'كايرو']],
+    ['الجيزة', ['الجيزه', 'جيزة', 'الجيزة']],
+    ['الإسكندرية', ['الاسكندريه', 'اسكندريه', 'اسكندرية', 'الإسكندرية']],
+    ['البحيرة', ['البحيره', 'بحيرة', 'دمنهور']],
+    ['المنوفية', ['المنوفيه', 'منوفية', 'شبين الكوم']],
+    ['الغربية', ['الغربيه', 'غربية', 'طنطا']],
+    ['كفر الشيخ', ['كفر الشيخ', 'كفرالشيخ']],
+    ['دمياط', ['دمياط']],
+    ['الدقهلية', ['الدقهليه', 'دقهلية', 'المنصورة', 'المنصوره']],
+    ['الشرقية', ['الشرقيه', 'شرقية', 'الزقازيق']],
+    ['القليوبية', ['القليوبيه', 'قليوبية', 'بنها']],
+    ['الإسماعيلية', ['الاسماعيليه', 'اسماعيليه', 'اسماعيلية', 'الإسماعيلية']],
+    ['السويس', ['السويس', 'سويس']],
+    ['بورسعيد', ['بورسعيد', 'بور سعيد']],
+    ['الفيوم', ['الفيوم', 'فيوم']],
+    ['بني سويف', ['بني سويف', 'بنى سويف', 'بني سويف']],
+    ['المنيا', ['المنيا', 'منيا']],
+    ['أسيوط', ['اسيوط', 'أسيوط']],
+    ['سوهاج', ['سوهاج', 'سوهاج']],
+    ['قنا', ['قنا']],
+    ['الأقصر', ['الاقصر', 'اقصر', 'الأقصر']],
+    ['أسوان', ['اسوان', 'أسوان']],
+    ['البحر الأحمر', ['البحر الاحمر', 'البحرالاحمر', 'الغردقة', 'الغردقه']],
+    ['الوادي الجديد', ['الوادي الجديد', 'الوادى الجديد', 'الواحات']],
+    ['مطروح', ['مطروح', 'مرسى مطروح', 'مرسي مطروح']],
+    ['شمال سيناء', ['شمال سيناء', 'العريش']],
+    ['جنوب سيناء', ['جنوب سيناء', 'شرم الشيخ', 'شرم']],
+    ['سيناء', ['سيناء']],
+    ['محافظات القناة', ['محافظات القناة', 'مدن القناة', 'القناة', 'القناه']]
+  ];
+
+  var NL_RECIPS = [
+    ['وزارة الصحة', ['وزارة الصحة', 'وزاره الصحة', 'الصحة', 'الصحه', 'وزارة الصحه']],
+    ['الجهاز التنظيمي', ['الجهاز التنظيمي', 'الجهاز التنظيمى', 'الجهاز', 'التنظيمي']],
+    ['شركات تابعة', ['شركات تابعة', 'شركات تابعه', 'الشركات التابعة', 'شركات', 'تابعة']],
+    ['القابضة', ['القابضة', 'القابضه', 'الشركة القابضة', 'الشركه القابضه']]
+  ];
+
+  var NL_TYPES = [
+    ['صرف صحي', ['صرف صحي', 'صرف صحى', 'الصرف الصحي', 'صرف', 'صحي', 'الصحي']],
+    ['مياه', ['مياه', 'مياة', 'المياه', 'المياة', 'مياه الشرب', 'شرب']],
+    ['حمأة', ['حمأة', 'حماه', 'الحمأة', 'الحماه', 'حمأه']]
+  ];
+
+  function nlNorm(txt) {
+    return String(txt == null ? '' : txt)
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/ؤ/g, 'و')
+      .replace(/ئ/g, 'ي')
+      .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+      .toLowerCase();
+  }
+
+  function nlTokens(txt) {
+    return nlNorm(txt).split(/[^0-9a-z\u0600-\u06FF]+/).filter(function (t) { return t; });
+  }
+
+  function nlStripAl(t) { return t.replace(/^ال/, ''); }
+
+  function nlMatchSeq(tokens, i, phraseTokens) {
+    if (i + phraseTokens.length > tokens.length) return false;
+    for (var j = 0; j < phraseTokens.length; j++) {
+      var a = tokens[i + j], b = phraseTokens[j];
+      if (a !== b && nlStripAl(a) !== nlStripAl(b)) return false;
+    }
+    return true;
+  }
+
+  function nlFind(tokens, table) {
+    var best = null;
+    table.forEach(function (entry) {
+      entry[1].forEach(function (alias) {
+        var at = nlTokens(alias);
+        if (!at.length) return;
+        for (var i = 0; i < tokens.length; i++) {
+          if (nlMatchSeq(tokens, i, at)) {
+            if (!best || at.length > best.len) best = { value: entry[0], len: at.length, at: i };
+            break;
+          }
+        }
+      });
+    });
+    return best;
+  }
+
+  function isoOf(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function monthSpan(y, m) {
+    var from = new Date(y, m - 1, 1), to = new Date(y, m, 0);
+    return { from: isoOf(from), to: isoOf(to) };
+  }
+
+  function nlParse(text) {
+    var tokens = nlTokens(text);
+    var raw = nlNorm(text);
+    var out = { from: '', to: '', recipient: '', system_type: '', governorate: '' };
+    var labels = [];
+    var hit = 0;
+
+    var g = nlFind(tokens, NL_GOVS);
+    if (g) { out.governorate = g.value; labels.push('المحافظة: ' + g.value); hit += g.len; }
+    var r = nlFind(tokens, NL_RECIPS);
+    if (r) { out.recipient = r.value; labels.push('الجهة: ' + r.value); hit += r.len; }
+    var t = nlFind(tokens, NL_TYPES);
+    if (t) { out.system_type = t.value; labels.push('النوع: ' + t.value); hit += t.len; }
+
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1;
+    var span = null, whenLabel = '';
+    if (/الشهر (اللي فات|الماضي|السابق|الفايت)|شهر (فات|ماضي)|الشهر السابق/.test(raw)) {
+      var pm = m === 1 ? 12 : m - 1, py = m === 1 ? y - 1 : y;
+      span = monthSpan(py, pm); whenLabel = 'الشهر الماضي';
+    } else if (/الشهر (ده|دا|الحالي)|هذا الشهر|الشهر الحالى/.test(raw)) {
+      span = monthSpan(y, m); whenLabel = 'هذا الشهر';
+    } else if (/(اخر|آخر) (اسبوع|7 ايام|سبعه ايام|سبع ايام)|الاسبوع (اللي فات|الماضي)|هذا الاسبوع/.test(raw)) {
+      var d7 = new Date(Date.now() - 6 * 86400000);
+      span = { from: isoOf(d7), to: isoOf(now) }; whenLabel = 'آخر ٧ أيام';
+    } else if (/(اخر|آخر) شهر|الشهر الاخير/.test(raw)) {
+      var d30 = new Date(Date.now() - 29 * 86400000);
+      span = { from: isoOf(d30), to: isoOf(now) }; whenLabel = 'آخر ٣٠ يوم';
+    } else if (/السنه (دي|دى|الحاليه)|هذا العام|العام الحالي|السنة الحالية/.test(raw)) {
+      span = { from: y + '-01-01', to: y + '-12-31' }; whenLabel = 'هذا العام';
+    } else if (/السنه (اللي فاتت|الماضيه|الماضية)|العام الماضي|العام السابق/.test(raw)) {
+      span = { from: (y - 1) + '-01-01', to: (y - 1) + '-12-31' }; whenLabel = 'العام الماضي';
+    } else {
+      var mn = null, yr = null;
+      Object.keys(NL_MONTHS).forEach(function (name) {
+        if (!mn && raw.indexOf(name) !== -1) mn = NL_MONTHS[name];
+      });
+      var ym = raw.match(/\b(20\d\d)\b/);
+      if (ym) yr = parseInt(ym[1], 10);
+      if (mn) {
+        if (!yr) yr = (mn <= m) ? y : y - 1;
+        span = monthSpan(yr, mn);
+        whenLabel = Object.keys(NL_MONTHS).filter(function (k) { return NL_MONTHS[k] === mn; })[0] + ' ' + yr;
+      } else if (yr) {
+        span = { from: yr + '-01-01', to: yr + '-12-31' }; whenLabel = 'عام ' + yr;
+      }
+    }
+    if (span) { out.from = span.from; out.to = span.to; labels.push('التاريخ: ' + whenLabel + ' (' + fmtDate(span.from) + ' – ' + fmtDate(span.to) + ')'); hit += 1; }
+
+    var noise = { 'خطابات': 1, 'خطاب': 1, 'في': 1, 'فى': 1, 'عن': 1, 'من': 1, 'علي': 1, 'على': 1, 'كل': 1, 'ال': 1, 'و': 1, 'او': 1, 'أو': 1, 'شهر': 1, 'سنه': 1, 'السنه': 1, 'اللي': 1, 'التي': 1, 'الخاصه': 1, 'بـ': 1, 'خلال': 1, 'نوع': 1, 'النوع': 1, 'جهه': 1, 'الجهه': 1, 'محافظه': 1, 'المحافظه': 1, 'الجهات': 1, 'المحافظات': 1 };
+    var unknown = tokens.filter(function (tok) { return !noise[nlNorm(tok)]; });
+
+    return { filters: out, labels: labels, matched: hit > 0, unknown: unknown.length };
+  }
+
+  function nlPreview(text) {
+    var box = $('nlPreview');
+    if (!box) return;
+    if (!String(text || '').trim()) { box.innerHTML = ''; return; }
+    var res = nlParse(text);
+    if (!res.matched) {
+      box.innerHTML = '<span class="nl-bad">معلش، مقدرتش أفهم الطلب. جرّب تحدد المحافظة أو الجهة أو الشهر، مثال: «خطابات وزارة الصحة في الغربية الشهر اللي فات».</span>';
+      return;
+    }
+    box.innerHTML = '<span class="nl-ok">فهمت:</span> ' + res.labels.map(function (l) { return '<span class="nl-tag">' + esc(l) + '</span>'; }).join(' ') +
+      (res.unknown ? ' <span class="nl-warn">فيه كلام زيادة مش فاهمه وهتجاهله.</span>' : '');
+  }
+
+  function nlApply() {
+    var text = ($('nlInput') && $('nlInput').value) || '';
+    var res = nlParse(text);
+    if (!res.matched) { nlPreview(text); return; }
+    applyDashFilter(res.filters);
+    var box = $('nlPreview');
+    if (box) box.innerHTML = '<span class="nl-ok">اتطبق:</span> ' + res.labels.map(function (l) { return '<span class="nl-tag">' + esc(l) + '</span>'; }).join(' ');
+  }
+
+  function bindNl() {
+    var input = $('nlInput');
+    if (!input) return;
+    var timer = null;
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { nlPreview(input.value); }, 350);
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); nlApply(); }
+    });
+    if ($('nlApply')) $('nlApply').addEventListener('click', nlApply);
+    if ($('nlReset')) $('nlReset').addEventListener('click', function () {
+      input.value = '';
+      if ($('nlPreview')) $('nlPreview').innerHTML = '';
+      clearFilterKey('all');
+    });
+  }
+
   /* ---------------- rendering ---------------- */
   function renderAll() {
     refreshOptions();
@@ -1213,6 +1410,7 @@
   function bindUI() {
     bindDashboard();
     bindMap();
+    bindNl();
     $('loginForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var v = $('passwordInput').value;
@@ -1374,7 +1572,7 @@
     });
   }
 
-  window.__mokh = { buildReport: buildReport, state: state, filtered: filtered, sorted: sorted };
+  window.__mokh = { buildReport: buildReport, state: state, filtered: filtered, sorted: sorted, nlParse: nlParse, nlApply: nlApply };
 
   document.addEventListener('DOMContentLoaded', boot);
 })();

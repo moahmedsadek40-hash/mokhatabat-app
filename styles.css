@@ -471,3 +471,20 @@ table.rp-table tbody td:nth-child(7){white-space:normal;overflow-wrap:anywhere}
   .map-side{flex:1 1 100%;padding-top:0}
   .map-note{max-width:none}
 }
+
+/* البحث باللغة الطبيعية */
+.nl-body{padding:4px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.nl-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.nl-input{flex:1 1 320px;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14.5px;font-family:inherit;background:#fff;color:var(--ink)}
+.nl-input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(20,150,140,.12)}
+.nl-preview{display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:2;min-height:20px}
+.nl-tag{display:inline-flex;align-items:center;background:#eaf4f7;border:1px solid #cfe4ec;color:#0b3550;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:800}
+.nl-ok{color:#0a655d;font-weight:800}
+.nl-bad{color:var(--danger);font-weight:700}
+.nl-warn{color:#9a6700;font-weight:700}
+@media (max-width:760px){
+  .nl-body{padding:4px 12px 14px}
+  .nl-row{gap:8px}
+  .nl-input{flex:1 1 100%}
+  .nl-row .btn{flex:1 1 auto}
+}
