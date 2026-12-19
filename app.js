@@ -1014,6 +1014,14 @@
 
     var rec = nlFind(nlTokens(text), NL_RECIPS);
     if (rec) out.recipient = rec.value;
+    if (!out.recipient) {
+      var rl = '';
+      String(text || '').split(/\n+/).forEach(function (ln) { if (/الجهة|المرسل/.test(ln) && !rl) rl = ln; });
+      if (/وزار/.test(rl)) out.recipient = 'وزارة الصحة';
+      else if (/الجهاز|التنظيم/.test(rl)) out.recipient = 'الجهاز التنظيمي';
+      else if (/قابض/.test(rl)) out.recipient = 'القابضة';
+      else if (/شركات|تابع/.test(rl)) out.recipient = 'شركات تابعة';
+    }
     var typ = nlFind(nlTokens(text), NL_TYPES);
     if (typ) out.system_type = typ.value;
     var gov = nlFind(nlTokens(text), NL_GOVS);
@@ -1025,9 +1033,18 @@
       if (/اسم\s*(الخطة|النظام|المشروع)|الموضوع|موضوع\s*الخطاب/.test(lines[j])) { nameLine = lines[j].replace(/.*?(اسم\s*(الخطة|النظام|المشروع)|الموضوع|موضوع\s*الخطاب)\s*[:\-]?\s*/, ''); break; }
     }
     if (!nameLine) {
-      var cands = lines.filter(function (l) { return /(محطة|معالجة|شبكة|نظام|مدينة|قرية|توسعات|رفع|صرف|مياه|خط طرد)/.test(l) && l.length > 8; });
+      var stop = /(بالإشارة|نفيد|نرجو|التكرم|اللازم|الموضوع أعلاه|سيادتكم|أعمال المراجعة|الإحاطة)/;
+      var cands = lines.filter(function (l) {
+        return /(محطة|معالجة|شبكة|نظام|مدينة|قرية|توسعات|رفع|صرف|مياه|خط طرد)/.test(l) && l.length > 8 && !stop.test(l);
+      });
+      if (!cands.length) {
+        cands = lines.filter(function (l) { return /اسم|الخطة|المشروع/.test(l) && !stop.test(l); })
+          .map(function (l) { return l.replace(/^.*?(اسم|الخطة|المشروع)\s*[:\-]?\s*/, ''); })
+          .filter(function (l) { return l.length > 6; });
+      }
       if (cands.length) nameLine = cands.sort(function (a, b) { return b.length - a.length; })[0];
     }
+    if (nameLine) nameLine = nameLine.replace(/^[^\u0600-\u06FF]*/, '').replace(/\s{2,}/g, ' ').trim();
     if (nameLine && nameLine.length > 3) out.system_name = nameLine.slice(0, 120);
 
     return out;
