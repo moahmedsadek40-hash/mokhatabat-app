@@ -914,6 +914,164 @@
     if ($('cmpPrint')) $('cmpPrint').addEventListener('click', printCmp);
   }
 
+
+  /* ---------------- قراءة الخطاب من صورة (OCR) ---------------- */
+  var OCR_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  var ocrWorker = null;
+
+  function ocrSetStatus(txt, kind) {
+    var el = $('ocrStatus');
+    if (!el) return;
+    el.textContent = txt || '';
+    el.className = 'ocr-status ' + (kind || 'muted') + ' small';
+  }
+
+  function ocrLoadLib() {
+    return new Promise(function (resolve, reject) {
+      if (window.Tesseract) return resolve(window.Tesseract);
+      var sc = document.createElement('script');
+      sc.src = OCR_CDN;
+      sc.async = true;
+      sc.onload = function () { window.Tesseract ? resolve(window.Tesseract) : reject(new Error('lib')); };
+      sc.onerror = function () { reject(new Error('net')); };
+      document.head.appendChild(sc);
+    });
+  }
+
+  async function ocrRecognize(file) {
+    var T = await ocrLoadLib();
+    ocrSetStatus('بجهّز محرك القراءة… أول مرة بيحمّل ملف اللغة (دقيقة تقريبًا)', 'muted');
+    if (!ocrWorker) {
+      ocrWorker = await T.createWorker('ara', 1, {
+        logger: function (m) {
+          if (m.status === 'recognizing text') ocrSetStatus('بقرأ الصورة… ' + Math.round((m.progress || 0) * 100) + '%', 'muted');
+          else if (m.status === 'loading language traineddata' || m.status === 'loading tesseract core') ocrSetStatus('بحمّل بيانات اللغة…', 'muted');
+        }
+      });
+    }
+    var res = await ocrWorker.recognize(file);
+    return res && res.data ? res.data : { text: '', confidence: 0 };
+  }
+
+  function ocrParse(text) {
+    var raw = nlNorm(text || '');
+    var out = {};
+    var conf = [];
+
+    var code = raw.match(/[a-z]{3}\d{9,}/i);
+    if (code) out.plan_code = code[0].toUpperCase();
+
+    var letter = raw.match(/\b[a-z]{2,5}[-\s]?\d{2,6}\b/i) || raw.match(/\b\d{3,6}-[a-z]{2,5}\b/i);
+    if (letter) out.letter_no = letter[0].replace(/\s+/g, '-').toUpperCase();
+
+    var issue = raw.match(/رقم\s*الاصدار[^\d]{0,12}(\d{1,3})/) || raw.match(/الاصدار[^\d]{0,12}(\d{1,3})/);
+    if (issue) out.issue_no = String(parseInt(issue[1], 10)).padStart(2, '0');
+
+    var d = raw.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})/);
+    if (d) {
+      var dd = parseInt(d[1], 10), mm = parseInt(d[2], 10), yy = parseInt(d[3], 10);
+      if (yy < 100) yy += 2000;
+      if (dd > 12 && mm <= 12) { var t = dd; dd = mm; mm = t; }
+      if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) out.date = yy + '-' + String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+    } else {
+      var months = Object.keys(NL_MONTHS);
+      for (var i = 0; i < months.length; i++) {
+        var mi = raw.indexOf(months[i]);
+        if (mi > -1) {
+          var around = raw.slice(mi, mi + 30);
+          var dm = around.match(/(\d{1,2})/);
+          var ym = raw.match(/\b(20\d\d)\b/);
+          if (dm) {
+            out.date = (ym ? ym[1] : new Date().getFullYear()) + '-' + String(NL_MONTHS[months[i]]).padStart(2, '0') + '-' + String(parseInt(dm[1], 10)).padStart(2, '0');
+            break;
+          }
+        }
+      }
+    }
+
+    var rec = nlFind(nlTokens(text), NL_RECIPS);
+    if (rec) out.recipient = rec.value;
+    var typ = nlFind(nlTokens(text), NL_TYPES);
+    if (typ) out.system_type = typ.value;
+    var gov = nlFind(nlTokens(text), NL_GOVS);
+    if (gov) out.governorate = gov.value;
+
+    var lines = String(text || '').split(/\n+/).map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(function (l) { return l.length > 3; });
+    var nameLine = null;
+    for (var j = 0; j < lines.length; j++) {
+      if (/اسم\s*(الخطة|النظام|المشروع)|الموضوع|موضوع\s*الخطاب/.test(lines[j])) { nameLine = lines[j].replace(/.*?(اسم\s*(الخطة|النظام|المشروع)|الموضوع|موضوع\s*الخطاب)\s*[:\-]?\s*/, ''); break; }
+    }
+    if (!nameLine) {
+      var cands = lines.filter(function (l) { return /(محطة|معالجة|شبكة|نظام|مدينة|قرية|توسعات|رفع|صرف|مياه|خط طرد)/.test(l) && l.length > 8; });
+      if (cands.length) nameLine = cands.sort(function (a, b) { return b.length - a.length; })[0];
+    }
+    if (nameLine && nameLine.length > 3) out.system_name = nameLine.slice(0, 120);
+
+    return out;
+  }
+
+  function ocrFillForm(data) {
+    var map = ['system_name', 'system_type', 'recipient', 'letter_no', 'plan_code', 'issue_no', 'governorate', 'date'];
+    var filled = [];
+    map.forEach(function (k) {
+      var el = $(k);
+      if (!el) return;
+      el.classList.remove('ocr-filled');
+      if (data[k]) {
+        el.value = data[k];
+        el.classList.add('ocr-filled');
+        filled.push(k);
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    return filled;
+  }
+
+  async function ocrHandleFile(file) {
+    if (!file) return;
+    var img = $('ocrImg');
+    if (img) { img.src = URL.createObjectURL(file); }
+    if ($('ocrPreview')) $('ocrPreview').classList.remove('hidden');
+    if ($('ocrClear')) $('ocrClear').hidden = false;
+    ocrSetStatus('بجهّز الصورة…', 'muted');
+    try {
+      var data = await ocrRecognize(file);
+      var text = data.text || '';
+      var parsed = ocrParse(text);
+      var filled = ocrFillForm(parsed);
+      var conf = Math.round(data.confidence || 0);
+      if ($('ocrText')) $('ocrText').textContent = text.trim().slice(0, 1200);
+      if (filled.length) {
+        ocrSetStatus('قرأت ' + filled.length + ' خانة (ثقة القراءة ' + conf + '%) — راجعها قبل الحفظ', conf >= 60 ? 'ok' : 'warn');
+        toast('اتقرأ الخطاب وعمرت ' + filled.length + ' خانة — راجعها قبل الحفظ', 'ok');
+      } else {
+        ocrSetStatus('مقدرتش أطلع بيانات واضحة من الصورة (ثقة ' + conf + '%) — اكتبها يدوي أو جرّب صورة أوضح', 'warn');
+      }
+    } catch (e) {
+      ocrSetStatus('مقدرتش أحمّل محرك القراءة (محتاج إنترنت أول مرة). جرّب تاني أو اكتب البيانات يدوي.', 'err');
+    }
+  }
+
+  function bindOcr() {
+    var input = $('ocrFile');
+    if (!input) return;
+    input.addEventListener('change', function () {
+      var f = input.files && input.files[0];
+      if (f) ocrHandleFile(f);
+    });
+    if ($('ocrClear')) $('ocrClear').addEventListener('click', function () {
+      input.value = '';
+      if ($('ocrPreview')) $('ocrPreview').classList.add('hidden');
+      if ($('ocrText')) $('ocrText').textContent = '';
+      this.hidden = true;
+      ocrSetStatus('', 'muted');
+      ['system_name', 'system_type', 'recipient', 'letter_no', 'plan_code', 'issue_no', 'governorate', 'date'].forEach(function (k) {
+        var el = $(k);
+        if (el) el.classList.remove('ocr-filled');
+      });
+    });
+  }
+
   /* ---------------- rendering ---------------- */
   function renderAll() {
     refreshOptions();
@@ -1808,6 +1966,7 @@
     bindMap();
     bindNl();
     bindCmp();
+    bindOcr();
     $('loginForm').addEventListener('submit', function (e) {
       e.preventDefault();
       var v = $('passwordInput').value;
@@ -1970,7 +2129,7 @@
     });
   }
 
-  window.__mokh = { buildReport: buildReport, state: state, filtered: filtered, sorted: sorted, nlParse: nlParse, nlApply: nlApply, buildXlsxBytes: buildXlsxBytes };
+  window.__mokh = { buildReport: buildReport, state: state, filtered: filtered, sorted: sorted, nlParse: nlParse, nlApply: nlApply, buildXlsxBytes: buildXlsxBytes, ocrParse: ocrParse, ocrHandleFile: ocrHandleFile };
 
   document.addEventListener('DOMContentLoaded', boot);
 })();

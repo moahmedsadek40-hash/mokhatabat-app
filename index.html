@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="styles.css?v=20261220a">
+<link rel="stylesheet" href="styles.css?v=20261220b">
 </head>
 <body>
 
@@ -198,6 +198,22 @@
       <div class="panel-body" id="formBody">
         <form id="letterForm" autocomplete="off">
           <input type="hidden" id="letterId">
+          <div class="ocr-box" id="ocrBox">
+            <div class="ocr-head">
+              <span class="ocr-title">اقرأ الخطاب من صورة</span>
+              <span class="muted small">صوّر الخطاب بالكاميرا أو اختار صورة، والنظام يحاول يقرأ الرقم والتاريخ والجهة والنوع ويعبّي الخانات — راجعها قبل الحفظ.</span>
+            </div>
+            <div class="ocr-row">
+              <label class="btn soft outline file-btn" for="ocrFile">صوّر / اختار صورة</label>
+              <input type="file" id="ocrFile" accept="image/*" hidden>
+              <button type="button" class="btn ghost small" id="ocrClear" hidden>إلغاء</button>
+              <span id="ocrStatus" class="ocr-status muted small"></span>
+            </div>
+            <div class="ocr-preview hidden" id="ocrPreview">
+              <img id="ocrImg" alt="صورة الخطاب">
+              <div id="ocrText" class="ocr-text"></div>
+            </div>
+          </div>
           <div class="form-grid">
             <div class="field">
               <label for="system_name">اسم النظام / الخطة <span class="req">*</span></label>
@@ -396,6 +412,6 @@
 <div id="toastRoot"></div>
 <div id="printRoot"></div>
 
-<script src="app.js?v=20261220a"></script>
+<script src="app.js?v=20261220b"></script>
 </body>
 </html>
