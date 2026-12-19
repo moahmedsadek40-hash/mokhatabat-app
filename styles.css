@@ -440,9 +440,10 @@ table.rp-table tbody td:nth-child(7){white-space:normal;overflow-wrap:anywhere}
 .chips-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow)}
 .chips-row .lbl{font-size:12px;font-weight:800;color:var(--muted)}
 .chip-filter{display:inline-flex;align-items:center;gap:8px;background:#eaf4f7;border:1px solid #cfe4ec;color:#0b3550;border-radius:999px;padding:5px 8px 5px 12px;font-size:12.5px;font-weight:800}
-.chip-filter button{border:0;background:#0b3550;color:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center}
+.chip-filter{padding:4px 5px 4px 12px;min-height:38px}
+.chip-filter button{border:0;background:#0b3550;color:#fff;width:30px;height:30px;min-width:30px;min-height:30px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center}
 .chip-filter button:hover{background:#b42318}
-.chip-clear{border:1px solid #f6cfca;background:var(--danger-bg);color:var(--danger);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer}
+.chip-clear{min-height:38px;border:1px solid #f6cfca;background:var(--danger-bg);color:var(--danger);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;cursor:pointer}
 .kpi-list{margin:12px 18px 0;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fbfdff}
 .kpi-list h4{margin:0 0 10px;font-size:12.5px;color:var(--navy);font-weight:800}
 .kpi-list .items{display:flex;flex-wrap:wrap;gap:8px}
