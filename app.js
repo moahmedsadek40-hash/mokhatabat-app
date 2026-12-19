@@ -1029,11 +1029,12 @@
 
     var lines = String(text || '').split(/\n+/).map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(function (l) { return l.length > 3; });
     var nameLine = null;
+    var stop = /(بالإشارة|نفيد|نرجو|التكرم|اللازم|أعلاه|سيادتكم|المراجعة|المذكورة|اتخاذ|الإحاطة|الموضوع|تم الانتهاء)/;
     for (var j = 0; j < lines.length; j++) {
-      if (/اسم\s*(الخطة|النظام|المشروع)|الموضوع|موضوع\s*الخطاب/.test(lines[j])) { nameLine = lines[j].replace(/.*?(اسم\s*(الخطة|النظام|المشروع)|الموضوع|موضوع\s*الخطاب)\s*[:\-]?\s*/, ''); break; }
+      var lab = lines[j].match(/^\s*(?:اسم\s*(?:الخطة|النظام|المشروع)|الموضوع|موضوع\s*الخطاب)\s*[:\-]?\s*(.+)$/);
+      if (lab && lab[1] && lab[1].trim().length > 5 && !stop.test(lab[1])) { nameLine = lab[1]; break; }
     }
     if (!nameLine) {
-      var stop = /(بالإشارة|نفيد|نرجو|التكرم|اللازم|أعلاه|سيادتكم|المراجعة|المذكورة|اتخاذ|الإحاطة|الموضوع)/;
       var cands = lines.filter(function (l) {
         return /(محطة|معالجة|شبكة|نظام|مدينة|قرية|توسعات|رفع|صرف|مياه|خط طرد)/.test(l) && l.length > 8 && !stop.test(l);
       });
