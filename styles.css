@@ -412,3 +412,15 @@ td.code{font-weight:700}
 .rp-sum-item.w .rp-sum-val{color:#0b5f8a}
 .rp-sum-item.s .rp-sum-val{color:#0b6b4f}
 .rp-sum-item.b .rp-sum-val{color:#7a4f12}
+
+/* ===== centred table content ===== */
+.letters-table th{text-align:center}
+.letters-table td{text-align:center;vertical-align:middle}
+.letters-table td.code{text-align:center}
+.letters-table td:nth-child(4){text-align:center;white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-width:260px}
+.letters-table td:nth-child(9){white-space:normal;overflow-wrap:anywhere}
+table.rp-table thead th{text-align:center}
+table.rp-table tbody td{text-align:center}
+table.rp-table td.c{text-align:center}
+table.rp-table tbody td:nth-child(3){white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+table.rp-table tbody td:nth-child(7){white-space:normal;overflow-wrap:anywhere}
