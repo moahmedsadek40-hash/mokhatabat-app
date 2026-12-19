@@ -637,12 +637,14 @@
     var labels = [];
     var hit = 0;
 
+    var used = {};
+    function consume(m) { for (var i = m.at; i < m.at + m.len; i++) used[i] = 1; }
     var g = nlFind(tokens, NL_GOVS);
-    if (g) { out.governorate = g.value; labels.push('المحافظة: ' + g.value); hit += g.len; }
+    if (g) { out.governorate = g.value; labels.push('المحافظة: ' + g.value); hit += g.len; consume(g); }
     var r = nlFind(tokens, NL_RECIPS);
-    if (r) { out.recipient = r.value; labels.push('الجهة: ' + r.value); hit += r.len; }
+    if (r) { out.recipient = r.value; labels.push('الجهة: ' + r.value); hit += r.len; consume(r); }
     var t = nlFind(tokens, NL_TYPES);
-    if (t) { out.system_type = t.value; labels.push('النوع: ' + t.value); hit += t.len; }
+    if (t) { out.system_type = t.value; labels.push('النوع: ' + t.value); hit += t.len; consume(t); }
 
     var now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1;
     var span = null, whenLabel = '';
@@ -678,8 +680,9 @@
     }
     if (span) { out.from = span.from; out.to = span.to; labels.push('التاريخ: ' + whenLabel + ' (' + fmtDate(span.from) + ' – ' + fmtDate(span.to) + ')'); hit += 1; }
 
-    var noise = { 'خطابات': 1, 'خطاب': 1, 'في': 1, 'فى': 1, 'عن': 1, 'من': 1, 'علي': 1, 'على': 1, 'كل': 1, 'ال': 1, 'و': 1, 'او': 1, 'أو': 1, 'شهر': 1, 'سنه': 1, 'السنه': 1, 'اللي': 1, 'التي': 1, 'الخاصه': 1, 'بـ': 1, 'خلال': 1, 'نوع': 1, 'النوع': 1, 'جهه': 1, 'الجهه': 1, 'محافظه': 1, 'المحافظه': 1, 'الجهات': 1, 'المحافظات': 1 };
-    var unknown = tokens.filter(function (tok) { return !noise[nlNorm(tok)]; });
+    var noise = { 'خطابات': 1, 'خطاب': 1, 'في': 1, 'فى': 1, 'عن': 1, 'من': 1, 'علي': 1, 'على': 1, 'كل': 1, 'ال': 1, 'و': 1, 'او': 1, 'شهر': 1, 'سنه': 1, 'اللي': 1, 'التي': 1, 'الخاصه': 1, 'خلال': 1, 'نوع': 1, 'النوع': 1, 'جهه': 1, 'الجهه': 1, 'محافظه': 1, 'المحافظه': 1, 'الجهات': 1, 'المحافظات': 1,
+      'الشهر': 1, 'شهور': 1, 'شهور': 1, 'السنه': 1, 'العام': 1, 'عام': 1, 'اخر': 1, 'ايام': 1, 'يوم': 1, 'اسبوع': 1, 'الاسبوع': 1, 'الماضي': 1, 'الماضيه': 1, 'فات': 1, 'فاتت': 1, 'الفايت': 1, 'ده': 1, 'دا': 1, 'دي': 1, 'دى': 1, 'الحالي': 1, 'السابق': 1, 'ورقه': 1, 'ورق': 1, 'مراسلات': 1, 'المراسلات': 1, 'بتاع': 1, 'بتاعت': 1, 'التابعه': 1, 'تابعه': 1, 'علي': 1, 'خارج': 1, 'داخل': 1 };
+    var unknown = tokens.filter(function (tok, i) { return !used[i] && !noise[nlNorm(tok)] && !/^\d+$/.test(tok); });
 
     return { filters: out, labels: labels, matched: hit > 0, unknown: unknown.length };
   }
