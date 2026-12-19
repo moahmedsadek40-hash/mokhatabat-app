@@ -567,3 +567,13 @@ table.rp-table tbody td:nth-child(7){white-space:normal;overflow-wrap:anywhere}
 
 .backup-line{display:inline-flex;align-items:center;gap:6px;font-weight:700;max-width:100%}
 @media (max-width:760px){ .backup-line{flex:1 1 100%;justify-content:flex-start} }
+
+/* تحذيرات قبل الحفظ */
+.warn-list{display:flex;flex-direction:column;gap:10px}
+.warn-item{border:1px solid #f3d9a4;background:#fffdf6;border-radius:12px;padding:10px 12px}
+.warn-title{font-size:13px;font-weight:900;color:#8a5b00;margin-bottom:6px}
+.warn-body{font-size:12.5px;color:#4a5a68;font-weight:600;line-height:1.8}
+.warn-table-wrap{overflow:auto;margin-top:4px}
+.warn-table{width:100%;border-collapse:collapse;font-size:11.5px;background:#fff;border-radius:8px;overflow:hidden}
+.warn-table th{background:#f6f1e4;color:#6b5320;font-weight:800;padding:5px 8px;text-align:right;white-space:nowrap}
+.warn-table td{padding:5px 8px;border-top:1px solid #efe7d5;font-weight:700;color:#33465a}

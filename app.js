@@ -1391,6 +1391,62 @@
     back.querySelector('#confirmOk').addEventListener('click', function () { closeModal(); onOk(); });
   }
 
+
+  /* ---------------- فحص التكرار وسلامة البيانات ---------------- */
+  var PLAN_PREFIX = { 'مياه': 'WSP', 'صرف صحي': 'SSP', 'حمأة': 'SHP' };
+
+  function letterWarnings(data, id) {
+    var warns = [];
+    var num = String(data.letter_no || '').trim().toLowerCase();
+    if (num) {
+      var dup = state.letters.filter(function (l) {
+        return l.id !== id && String(l.letter_no || '').trim().toLowerCase() === num;
+      });
+      if (dup.length) {
+        warns.push({
+          title: 'رقم الخطاب «' + data.letter_no + '» مستخدم قبل كده في ' + dup.length + ' خطاب',
+          html: '<div class="warn-table-wrap"><table class="warn-table"><thead><tr><th>رقم الخطاب</th><th>اسم الخطة</th><th>المحافظة</th><th>التاريخ</th></tr></thead><tbody>' +
+            dup.slice(0, 5).map(function (l) {
+              return '<tr><td>' + esc(l.letter_no) + '</td><td>' + esc(l.system_name) + '</td><td>' + esc(normKey(l.governorate)) + '</td><td>' + fmtDate(l.date) + '</td></tr>';
+            }).join('') +
+            '</tbody></table>' + (dup.length > 5 ? '<div class="muted small">وفيه ' + (dup.length - 5) + ' غيرهم.</div>' : '') + '</div>'
+        });
+      }
+    }
+
+    if (data.date) {
+      var parts = String(data.date).split('-');
+      var y = parseInt(parts[0], 10), mo = parseInt(parts[1], 10), da = parseInt(parts[2], 10);
+      var dt = new Date(y, mo - 1, da);
+      if (!y || !mo || !da || dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== da) {
+        warns.push({ title: 'تاريخ غير موجود', html: 'التاريخ «' + esc(data.date) + '» مش تاريخ حقيقي في التقويم.' });
+      } else if (dt.getTime() > Date.now() + 86400000) {
+        warns.push({ title: 'تاريخ في المستقبل', html: 'تاريخ الإرسال «' + fmtDate(data.date) + '» بعد النهارده — تأكد إنه صح.' });
+      }
+    }
+
+    var pref = String(data.plan_code || '').toUpperCase().slice(0, 3);
+    var expected = PLAN_PREFIX[data.system_type];
+    if (pref && expected && /^[A-Z]{3}$/.test(pref) && pref !== expected) {
+      warns.push({
+        title: 'كود الخطة مش متوافق مع النوع',
+        html: 'النوع المختار «' + esc(data.system_type) + '» وأكواده عادة تبدأ بـ <b>' + expected + '</b>، لكن الكود المكتوب «' + esc(data.plan_code) + '» بيبدأ بـ <b>' + pref + '</b>.'
+      });
+    }
+    return warns;
+  }
+
+  function showWarnings(warns, onProceed) {
+    var body = '<div class="warn-list">' + warns.map(function (w) {
+      return '<div class="warn-item"><div class="warn-title">' + esc(w.title) + '</div><div class="warn-body">' + w.html + '</div></div>';
+    }).join('') + '</div><p class="muted small" style="margin:10px 0 0">مفيش حاجة هتتحفظ غير لما توافق بنفسك.</p>';
+    var back = openModal('قبل الحفظ — فيه ' + warns.length + ' تحذير',
+      body,
+      '<button class="btn light" data-close="1" style="color:#41586c;border-color:#dde6ee;background:#fff">رجوع للتعديل</button>' +
+      '<button class="btn danger-soft" id="warnProceed">كمّل الحفظ على أي حال</button>');
+    back.querySelector('#warnProceed').addEventListener('click', function () { closeModal(); onProceed(); });
+  }
+
   /* ---------------- letter actions ---------------- */
   function getLetter(id) {
     return state.letters.filter(function (l) { return l.id === id; })[0];
@@ -1487,6 +1543,10 @@
   }
   function saveLetter(e) {
     e.preventDefault();
+    doSaveLetter(false);
+  }
+
+  function doSaveLetter(force) {
     var id = $('letterId').value || null;
     var data = {
       system_name: $('system_name').value.trim(),
@@ -1501,6 +1561,10 @@
     };
     if (!data.system_type) { toast('اختر نوع النظام أو اكتب نوعاً آخر', 'err'); return; }
     if (!data.recipient) { toast('اختر الجهة أو اكتب جهة أخرى', 'err'); return; }
+    if (!force) {
+      var warns = letterWarnings(data, id);
+      if (warns.length) { showWarnings(warns, function () { doSaveLetter(true); }); return; }
+    }
     var btn = $('saveBtn'); btn.disabled = true;
     rpc('letters_save', { p_token: state.token, p_id: id, p_data: data }).then(function () {
       toast(id ? 'تم تحديث بيانات الخطاب بنجاح' : 'تم حفظ الخطاب بنجاح', 'ok');
