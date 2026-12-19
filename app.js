@@ -942,7 +942,7 @@
     var T = await ocrLoadLib();
     ocrSetStatus('بجهّز محرك القراءة… أول مرة بيحمّل ملف اللغة (دقيقة تقريبًا)', 'muted');
     if (!ocrWorker) {
-      ocrWorker = await T.createWorker('ara', 1, {
+      ocrWorker = await T.createWorker('ara+eng', 1, {
         logger: function (m) {
           if (m.status === 'recognizing text') ocrSetStatus('بقرأ الصورة… ' + Math.round((m.progress || 0) * 100) + '%', 'muted');
           else if (m.status === 'loading language traineddata' || m.status === 'loading tesseract core') ocrSetStatus('بحمّل بيانات اللغة…', 'muted');
@@ -958,16 +958,38 @@
     var out = {};
     var conf = [];
 
-    var code = raw.match(/[a-z]{3}\d{9,}/i);
-    if (code) out.plan_code = code[0].toUpperCase();
+    function fixLatin(v) {
+      return String(v || '').replace(/[\u0660-\u0669]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); })
+        .replace(/[Oo]/g, '0').replace(/[Il|]/g, '1').replace(/\s+/g, '');
+    }
+    var code = raw.match(/[a-z]{3}\d{9,}/i) || raw.match(/[a-z]{2,4}[\s\-]?\d{8,}/i);
+    if (code) out.plan_code = fixLatin(code[0]).toUpperCase();
 
-    var letter = raw.match(/\b[a-z]{2,5}[-\s]?\d{2,6}\b/i) || raw.match(/\b\d{3,6}-[a-z]{2,5}\b/i);
-    if (letter) out.letter_no = letter[0].replace(/\s+/g, '-').toUpperCase();
+    var letter = raw.match(/\b[a-z]{2,5}[\s\-]?\d{2,6}\b/i) || raw.match(/\b\d{3,6}[\s\-][a-z]{2,5}\b/i);
+    if (letter) out.letter_no = fixLatin(letter[0]).replace(/^(\D+)/, '$1-').replace(/-+/, '-').toUpperCase();
+
+    var lnLines = String(text || '').split(/\n+/);
+    for (var li = 0; li < lnLines.length && !out.letter_no; li++) {
+      var mm = lnLines[li].match(/رقم\s*الخطاب\s*[:\-]?\s*(.+)$/);
+      if (mm) {
+        var cand = fixLatin(mm[1]).replace(/[^0-9a-z\-]/gi, '');
+        if (cand.length >= 4 && /\d/.test(cand)) out.letter_no = cand.toUpperCase();
+      }
+    }
+    for (var lj = 0; lj < lnLines.length && !out.plan_code; lj++) {
+      var mk = lnLines[lj].match(/كود\s*الخطة\s*[:\-]?\s*(.+)$/);
+      if (mk) {
+        var pc = fixLatin(mk[1]).replace(/[^0-9a-z]/gi, '');
+        if (pc.length >= 8 && /\d/.test(pc)) out.plan_code = pc.toUpperCase();
+      }
+    }
 
     var issue = raw.match(/رقم\s*الاصدار[^\d]{0,12}(\d{1,3})/) || raw.match(/الاصدار[^\d]{0,12}(\d{1,3})/);
     if (issue) out.issue_no = String(parseInt(issue[1], 10)).padStart(2, '0');
 
-    var d = raw.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})/);
+    var dateLine = '';
+    String(text || '').split(/\n+/).forEach(function (ln) { if (/التاريخ|تاريخ/.test(ln) && !dateLine) dateLine = nlNorm(ln); });
+    var d = dateLine.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})/) || raw.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})/);
     if (d) {
       var dd = parseInt(d[1], 10), mm = parseInt(d[2], 10), yy = parseInt(d[3], 10);
       if (yy < 100) yy += 2000;
