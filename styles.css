@@ -364,7 +364,7 @@ tr.rp-section .sec-count{background:rgba(255,255,255,.22);border-radius:999px;pa
 }
 .rp-foot .pg{font-weight:800;color:#0b3550}
 
-.rp-cont{display:flex;align-items:center;justify-content:space-between;gap:6mm;border-bottom:1.2mm solid #0b3550;padding-bottom:2.5mm;margin-bottom:3mm}
+.rp-cont{display:flex;align-items:flex-start;justify-content:space-between;gap:6mm;border-bottom:1.2mm solid #0b3550;padding-bottom:2.5mm;margin-bottom:3mm}
 .rp-cont-org{font-size:10.5pt;font-weight:900;color:#0b3550}
 .rp-cont-sub{font-size:9pt;font-weight:700;color:#5b7385}
 
@@ -619,10 +619,10 @@ table.rp-table tbody td:nth-child(7){white-space:normal;overflow-wrap:anywhere}
 }
 
 /* شعار الشركة داخل تقرير الطباعة */
-.rp-head-grid{display:flex;align-items:center;justify-content:space-between;gap:8mm}
+.rp-head-grid{display:flex;align-items:flex-start;justify-content:space-between;gap:8mm}
 .rp-head-text{min-width:0;flex:1 1 auto}
-.rp-logo-box{flex:none;background:#fff;border-radius:2.5mm;padding:2.2mm 3mm;box-shadow:0 1mm 2mm rgba(0,0,0,.10)}
+.rp-logo-box{flex:none;background:#fff;border-radius:2.5mm;padding:2.2mm 3mm;box-shadow:0 1mm 2mm rgba(0,0,0,.10);margin-top:-0.8mm}
 .rp-logo-box img{height:11mm;width:auto;display:block}
-.rp-cont{display:flex;align-items:center;justify-content:space-between;gap:6mm}
+.rp-cont{display:flex;align-items:flex-start;justify-content:space-between;gap:6mm}
 .rp-cont-text{min-width:0}
 .rp-cont-logo{height:7mm;width:auto;display:block}
