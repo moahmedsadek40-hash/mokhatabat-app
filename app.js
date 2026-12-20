@@ -1917,7 +1917,7 @@
           '<div class="rp-dept">إدارة توكيد الاستدامة</div>' +
           '<div class="rp-title-row">' +
             '<div class="rp-title">تقرير سجل المخاطبات</div>' +
-            '<div class="rp-meta">إجمالي السجلات: <b>' + rows.length + '</b><br>تاريخ التقرير: ' + today + '</div>' +
+            '<div class="rp-meta"><div class="rp-meta-count">إجمالي الخطابات: <b>' + rows.length + '</b></div><div class="rp-meta-date">تاريخ التقرير: ' + today + '</div></div>' +
           '</div>' +
           '</div>' +
           '<div class="rp-logo-box"><img src="' + RP_LOGO + '" alt="الشركة القابضة لمياه الشرب والصرف الصحي"></div>' +
