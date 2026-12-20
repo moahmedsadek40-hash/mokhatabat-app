@@ -1916,7 +1916,7 @@
           '<div class="rp-org">الإدارة العامة لمأمونية مياه الشرب والصرف الصحي</div>' +
           '<div class="rp-dept">إدارة توكيد الاستدامة</div>' +
           '<div class="rp-title-row">' +
-            '<div class="rp-title">تقرير سجل المخاطبات</div>' +
+            '<div class="rp-title">تقرير المخاطبات</div>' +
             '<div class="rp-meta"><div class="rp-meta-count">إجمالي الخطابات: <b>' + rows.length + '</b></div><div class="rp-meta-date">تاريخ التقرير: ' + today + '</div></div>' +
           '</div>' +
           '</div>' +
@@ -1936,7 +1936,7 @@
     return '<div class="rp-cont">' +
         '<div class="rp-cont-text">' +
         '<div class="rp-cont-org">الإدارة العامة لمأمونية مياه الشرب والصرف الصحي — إدارة توكيد الاستدامة</div>' +
-        '<div class="rp-cont-sub">تقرير سجل المخاطبات (تكملة)</div>' +
+        '<div class="rp-cont-sub">تقرير المخاطبات (تكملة)</div>' +
         '</div>' +
         '<img class="rp-cont-logo" src="' + RP_LOGO + '" alt="الشركة القابضة لمياه الشرب والصرف الصحي">' +
       '</div>';
