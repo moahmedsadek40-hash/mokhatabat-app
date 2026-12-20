@@ -334,9 +334,9 @@ input::placeholder{color:#9aabb9}
 .rp-head-top:after{content:"";position:absolute;inset-inline-start:0;inset-inline-end:0;bottom:0;height:2.2mm;background:linear-gradient(90deg,var(--gold),#e6c979)}
 .rp-org{font-size:15pt;font-weight:900;line-height:1.45}
 .rp-dept{font-size:11.5pt;font-weight:700;color:#bfdceb;margin-top:1mm}
-.rp-title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;margin-top:5mm;position:relative}
+.rp-title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;margin-top:5mm}
 .rp-title{font-size:14pt;font-weight:900;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:6px;padding:2mm 5mm}
-.rp-meta{position:absolute;left:50%;transform:translateX(-50%);bottom:0;text-align:center;color:#d6e9f2;line-height:1.6}
+.rp-meta{position:absolute;left:50%;transform:translateX(-50%);bottom:7mm;text-align:center;color:#d6e9f2;line-height:1.6;z-index:2}
 .rp-meta-count{font-size:11pt;font-weight:800;white-space:nowrap}
 .rp-meta-count b{font-size:12pt}
 .rp-meta-date{font-size:9.5pt;color:#d6e9f2;white-space:nowrap;margin-top:.6mm}
