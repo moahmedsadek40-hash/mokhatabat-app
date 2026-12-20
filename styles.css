@@ -340,6 +340,7 @@ input::placeholder{color:#9aabb9}
 .rp-meta-count{font-size:11pt;font-weight:800;white-space:nowrap}
 .rp-meta-count b{font-size:12pt}
 .rp-meta-date{font-size:9.5pt;color:#d6e9f2;white-space:nowrap;margin-top:.6mm}
+.rp-meta-inline{position:static;left:auto;transform:none;bottom:auto;text-align:left;z-index:auto}
 .rp-summary{
   display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-top:1px solid #cfe0ea;background:#f4f9fc;
 }

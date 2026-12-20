@@ -877,7 +877,7 @@
     html += '<div class="rp-header"><div class="rp-head-top"><div class="rp-head-grid"><div class="rp-head-text"><div class="rp-org">الإدارة العامة لمأمونية مياه الشرب والصرف الصحي</div>' +
       '<div class="rp-dept">إدارة توكيد الاستدامة</div>' +
       '<div class="rp-title-row"><div class="rp-title">تقرير مقارنة شهري — ' + esc(monthLabel(key)) + ' مقابل ' + esc(monthLabel(prevKey)) + '</div>' +
-      '<div class="rp-meta">تاريخ التقرير: ' + esc(today) + '</div></div></div>' +
+      '<div class="rp-meta rp-meta-inline">تاريخ التقرير: ' + esc(today) + '</div></div></div>' +
       '<div class="rp-logo-box"><img src="' + RP_LOGO + '" alt="الشركة القابضة لمياه الشرب والصرف الصحي"></div></div></div>' +
       '<div class="rp-summary">' +
       '<div class="rp-sum-item n"><div class="rp-sum-lbl">' + esc(monthLabel(key)) + '</div><div class="rp-sum-val">' + m.cur.total + '</div></div>' +
