@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="styles.css?v=20261220p">
+<link rel="stylesheet" href="styles.css?v=20261220q">
 </head>
 <body>
 
@@ -73,121 +73,19 @@
   </header>
 
   <main>
-    <!-- لوحة المؤشرات -->
-    <section class="panel dashboard" id="dashboardPanel">
-      <div class="panel-head">
-        <div class="panel-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg>
-          <span>لوحة المؤشرات</span>
-        </div>
-        <span class="muted small" id="dashUpdated"></span>
-      </div>
-      <div class="kpi-grid">
-        <div class="kpi kpi-main" data-kpi="all" title="كل الخطابات">
-          <div class="kpi-label">إجمالي الخطابات</div>
-          <div class="kpi-value" id="kpiTotal">0</div>
-          <div class="kpi-foot" id="kpiTotalFoot">—</div>
-        </div>
-        <div class="kpi" data-kpi="month" title="خطابات الشهر الحالي">
-          <div class="kpi-label">خطابات هذا الشهر</div>
-          <div class="kpi-value" id="kpiMonth">0</div>
-          <div class="kpi-foot" id="kpiMonthFoot">—</div>
-        </div>
-        <div class="kpi" data-kpi="week" title="خطابات آخر ٧ أيام">
-          <div class="kpi-label">آخر ٧ أيام</div>
-          <div class="kpi-value" id="kpiWeek">0</div>
-          <div class="kpi-foot" id="kpiWeekFoot">—</div>
-        </div>
-        <div class="kpi" data-kpi="govs" title="قائمة المحافظات">
-          <div class="kpi-label">المحافظات المغطاة</div>
-          <div class="kpi-value" id="kpiGovs">0</div>
-          <div class="kpi-foot" id="kpiGovsFoot">—</div>
-        </div>
-        <div class="kpi" data-kpi="recs" title="قائمة جهات الاستلام">
-          <div class="kpi-label">جهات الاستلام</div>
-          <div class="kpi-value" id="kpiRecipients">0</div>
-          <div class="kpi-foot" id="kpiRecipientsFoot">—</div>
-        </div>
-      </div>
+    <nav class="view-tabs" id="viewTabs" aria-label="أقسام النظام">
+      <button type="button" class="view-tab is-active" data-view="letters">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 10v10"/></svg>
+        <span>المخاطبات والسجل</span>
+      </button>
+      <button type="button" class="view-tab" data-view="insights">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-5 3 3 4-6"/></svg>
+        <span>اللوحة والتحليلات</span>
+      </button>
+    </nav>
 
-      <div id="kpiList" class="kpi-list hidden"></div>
-
-      <div class="dash-grid">
-        <div class="dash-card span2">
-          <div class="dash-card-head">
-            <h3>توزيع الخطابات حسب المحافظة</h3>
-            <span class="muted small">أعلى ١٠ محافظات</span>
-          </div>
-          <div id="chartGovs" class="hbar-chart"></div>
-        </div>
-        <div class="dash-card">
-          <div class="dash-card-head">
-            <h3>توزيع الخطابات حسب نوع النظام</h3>
-          </div>
-          <div id="chartTypes" class="donut-wrap"></div>
-        </div>
-        <div class="dash-card span2">
-          <div class="dash-card-head">
-            <h3>حركة المخاطبات شهرياً</h3>
-            <span class="muted small">آخر ١٢ شهر</span>
-          </div>
-          <div id="chartMonths" class="vbar-chart"></div>
-        </div>
-        <div class="dash-card">
-          <div class="dash-card-head">
-            <h3>أكثر جهات الاستلام</h3>
-          </div>
-          <div id="chartRecipients" class="hbar-chart small"></div>
-        </div>
-      </div>
-
-      <div class="dash-card latest">
-        <div class="dash-card-head">
-          <h3>أحدث الخطابات المسجلة</h3>
-          <span class="muted small">اضغط على أي خطاب لعرض تفاصيله</span>
-        </div>
-        <div id="latestLetters" class="latest-list"></div>
-      </div>
-    </section>
-
-    <!-- إضافة خطاب -->
-    <!-- تقرير المقارنة -->
-    <section class="panel cmp-panel" id="cmpPanel">
-      <div class="panel-head">
-        <div class="panel-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-5 3 3 4-6"/></svg>
-          <span>تقرير المقارنة الشهري</span>
-        </div>
-        <div class="cmp-tools">
-          <input type="month" id="cmpMonth" class="cmp-month">
-          <button type="button" class="btn soft outline" id="cmpCopy">نسخ ملخص للمدير</button>
-          <button type="button" class="btn primary" id="cmpPrint">طباعة تقرير المقارنة (PDF)</button>
-        </div>
-      </div>
-      <div id="cmpBody" class="cmp-body"></div>
-    </section>
-
-
-    <!-- خريطة مصر -->
-    <section class="panel map-panel" id="mapPanel">
-      <div class="panel-head">
-        <div class="panel-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.4 7-11a7 7 0 1 0-14 0c0 4.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
-          <span>خريطة مصر</span>
-        </div>
-        <span class="muted small" id="mapSummary"></span>
-      </div>
-      <div class="map-wrap">
-        <div class="map-canvas" id="mapCanvas"></div>
-        <div class="map-side">
-          <div class="map-legend" id="mapLegend"></div>
-          <p class="map-note muted small" id="mapNote"></p>
-        </div>
-      </div>
-    </section>
-
-
-    <section class="panel" id="formPanel">
+    <div class="view" id="viewLetters">
+<section class="panel" id="formPanel">
       <div class="panel-head collapsible" data-target="formBody">
         <div class="panel-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
@@ -279,28 +177,7 @@
       </div>
     </section>
 
-    <!-- البحث والفلترة -->
-    <!-- البحث باللغة الطبيعية -->
-    <section class="panel nl-panel" id="nlPanel">
-      <div class="panel-head">
-        <div class="panel-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-          <span>بحث بكلامك</span>
-        </div>
-        <span class="muted small">اكتب طلبك عادي: «خطابات وزارة الصحة في الغربية الشهر اللي فات»</span>
-      </div>
-      <div class="nl-body">
-        <div class="nl-row">
-          <input type="search" id="nlInput" class="nl-input" placeholder="مثال: خطابات الصحة في المنوفية الشهر اللي فات" autocomplete="off">
-          <button type="button" class="btn primary" id="nlApply">بحث</button>
-          <button type="button" class="btn soft outline" id="nlReset">تفريغ</button>
-        </div>
-        <div id="nlPreview" class="nl-preview muted small"></div>
-      </div>
-    </section>
-
-
-    <section class="panel" id="filtersPanel">
+<section class="panel" id="filtersPanel">
       <div class="panel-head">
         <div class="panel-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>
@@ -352,11 +229,9 @@
       </div>
     </section>
 
-    <!-- شرائح الفلترة النشطة -->
-    <div id="activeFilters" class="chips-row hidden"></div>
+<div id="activeFilters" class="chips-row hidden"></div>
 
-    <!-- الجدول -->
-    <section class="panel" id="tablePanel">
+<section class="panel" id="tablePanel">
       <div class="panel-head">
         <div class="panel-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 10v10"/></svg>
@@ -401,6 +276,135 @@
         </div>
       </div>
     </section>
+    </div>
+
+    <div class="view hidden" id="viewInsights">
+<section class="panel dashboard" id="dashboardPanel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg>
+          <span>لوحة المؤشرات</span>
+        </div>
+        <span class="muted small" id="dashUpdated"></span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi kpi-main" data-kpi="all" title="كل الخطابات">
+          <div class="kpi-label">إجمالي الخطابات</div>
+          <div class="kpi-value" id="kpiTotal">0</div>
+          <div class="kpi-foot" id="kpiTotalFoot">—</div>
+        </div>
+        <div class="kpi" data-kpi="month" title="خطابات الشهر الحالي">
+          <div class="kpi-label">خطابات هذا الشهر</div>
+          <div class="kpi-value" id="kpiMonth">0</div>
+          <div class="kpi-foot" id="kpiMonthFoot">—</div>
+        </div>
+        <div class="kpi" data-kpi="week" title="خطابات آخر ٧ أيام">
+          <div class="kpi-label">آخر ٧ أيام</div>
+          <div class="kpi-value" id="kpiWeek">0</div>
+          <div class="kpi-foot" id="kpiWeekFoot">—</div>
+        </div>
+        <div class="kpi" data-kpi="govs" title="قائمة المحافظات">
+          <div class="kpi-label">المحافظات المغطاة</div>
+          <div class="kpi-value" id="kpiGovs">0</div>
+          <div class="kpi-foot" id="kpiGovsFoot">—</div>
+        </div>
+        <div class="kpi" data-kpi="recs" title="قائمة جهات الاستلام">
+          <div class="kpi-label">جهات الاستلام</div>
+          <div class="kpi-value" id="kpiRecipients">0</div>
+          <div class="kpi-foot" id="kpiRecipientsFoot">—</div>
+        </div>
+      </div>
+
+      <div id="kpiList" class="kpi-list hidden"></div>
+
+      <div class="dash-grid">
+        <div class="dash-card span2">
+          <div class="dash-card-head">
+            <h3>توزيع الخطابات حسب المحافظة</h3>
+            <span class="muted small">أعلى ١٠ محافظات</span>
+          </div>
+          <div id="chartGovs" class="hbar-chart"></div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-head">
+            <h3>توزيع الخطابات حسب نوع النظام</h3>
+          </div>
+          <div id="chartTypes" class="donut-wrap"></div>
+        </div>
+        <div class="dash-card span2">
+          <div class="dash-card-head">
+            <h3>حركة المخاطبات شهرياً</h3>
+            <span class="muted small">آخر ١٢ شهر</span>
+          </div>
+          <div id="chartMonths" class="vbar-chart"></div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-head">
+            <h3>أكثر جهات الاستلام</h3>
+          </div>
+          <div id="chartRecipients" class="hbar-chart small"></div>
+        </div>
+      </div>
+
+      <div class="dash-card latest">
+        <div class="dash-card-head">
+          <h3>أحدث الخطابات المسجلة</h3>
+          <span class="muted small">اضغط على أي خطاب لعرض تفاصيله</span>
+        </div>
+        <div id="latestLetters" class="latest-list"></div>
+      </div>
+    </section>
+
+<section class="panel cmp-panel" id="cmpPanel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-5 3 3 4-6"/></svg>
+          <span>تقرير المقارنة الشهري</span>
+        </div>
+        <div class="cmp-tools">
+          <input type="month" id="cmpMonth" class="cmp-month">
+          <button type="button" class="btn soft outline" id="cmpCopy">نسخ ملخص للمدير</button>
+          <button type="button" class="btn primary" id="cmpPrint">طباعة تقرير المقارنة (PDF)</button>
+        </div>
+      </div>
+      <div id="cmpBody" class="cmp-body"></div>
+    </section>
+
+<section class="panel map-panel" id="mapPanel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.4 7-11a7 7 0 1 0-14 0c0 4.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          <span>خريطة مصر</span>
+        </div>
+        <span class="muted small" id="mapSummary"></span>
+      </div>
+      <div class="map-wrap">
+        <div class="map-canvas" id="mapCanvas"></div>
+        <div class="map-side">
+          <div class="map-legend" id="mapLegend"></div>
+          <p class="map-note muted small" id="mapNote"></p>
+        </div>
+      </div>
+    </section>
+
+<section class="panel nl-panel" id="nlPanel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          <span>بحث بكلامك</span>
+        </div>
+        <span class="muted small">اكتب طلبك عادي: «خطابات وزارة الصحة في الغربية الشهر اللي فات»</span>
+      </div>
+      <div class="nl-body">
+        <div class="nl-row">
+          <input type="search" id="nlInput" class="nl-input" placeholder="مثال: خطابات الصحة في المنوفية الشهر اللي فات" autocomplete="off">
+          <button type="button" class="btn primary" id="nlApply">بحث</button>
+          <button type="button" class="btn soft outline" id="nlReset">تفريغ</button>
+        </div>
+        <div id="nlPreview" class="nl-preview muted small"></div>
+      </div>
+    </section>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -414,6 +418,6 @@
 <div id="toastRoot"></div>
 <div id="printRoot"></div>
 
-<script src="app.js?v=20261220p"></script>
+<script src="app.js?v=20261220q"></script>
 </body>
 </html>

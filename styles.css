@@ -594,3 +594,16 @@ table.rp-table tbody td:nth-child(7){white-space:normal;overflow-wrap:anywhere}
 .list-add input{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;font-family:inherit;font-size:12.5px;min-height:38px}
 .list-add input:focus{outline:none;border-color:var(--teal)}
 @media (max-width:760px){ .list-add{flex-wrap:wrap} .list-add input{flex:1 1 100%} }
+
+/* تبويبات الصفحتين */
+.view-tabs{display:flex;gap:8px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:var(--shadow);margin:0 0 16px}
+.view-tab{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border:0;background:transparent;border-radius:11px;font-family:inherit;font-size:14px;font-weight:900;color:#41586c;cursor:pointer;transition:background .15s ease,color .15s ease}
+.view-tab svg{width:19px;height:19px;flex:none}
+.view-tab:hover{background:#eef6fa;color:#0b3550}
+.view-tab.is-active{background:linear-gradient(180deg,#0d3a56,#0b3550);color:#fff;box-shadow:0 6px 16px rgba(11,53,80,.22)}
+.view-tab.is-active:hover{color:#fff}
+@media (max-width:760px){
+  .view-tabs{gap:6px;padding:5px;border-radius:14px;position:sticky;top:6px;z-index:20}
+  .view-tab{font-size:12.5px;min-height:46px;gap:6px;padding:0 6px}
+  .view-tab svg{width:17px;height:17px}
+}

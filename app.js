@@ -212,6 +212,7 @@
       state.letters = Array.isArray(rows) ? rows : [];
       state.selected = {};
       renderAll();
+      switchView(currentView(), { keepScroll: true });
       loadLists();
       loadBackupInfo();
       state.loading = false;
@@ -382,6 +383,7 @@
     renderTable();
     renderChips();
     renderMap();
+    switchView('letters');
     var panel = $('tablePanel');
     if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -912,6 +914,12 @@
   }
 
   function bindCmp() {
+    var body = $('cmpBody');
+    if (body) body.addEventListener('click', function (e) {
+      var row = e.target.closest ? e.target.closest('.cmp-row') : null;
+      if (!row) return;
+      applyDashFilter({ governorate: row.getAttribute('data-gov') });
+    });
     if ($('cmpMonth')) $('cmpMonth').addEventListener('change', renderCmp);
     if ($('cmpCopy')) $('cmpCopy').addEventListener('click', cmpCopy);
     if ($('cmpPrint')) $('cmpPrint').addEventListener('click', printCmp);
@@ -1151,6 +1159,41 @@
         if (el) el.classList.remove('ocr-filled');
       });
     });
+  }
+
+
+  /* ---------------- التنقل بين صفحتين ---------------- */
+  var VIEWS = { letters: 'viewLetters', insights: 'viewInsights' };
+
+  function currentView() {
+    return (location.hash || '').replace('#', '') === 'insights' ? 'insights' : 'letters';
+  }
+
+  function switchView(name, opts) {
+    if (!VIEWS[name]) name = 'letters';
+    Object.keys(VIEWS).forEach(function (k) {
+      var el = $(VIEWS[k]);
+      if (el) el.classList.toggle('hidden', k !== name);
+    });
+    var tabs = document.querySelectorAll('.view-tab');
+    Array.prototype.forEach.call(tabs, function (t) {
+      t.classList.toggle('is-active', t.getAttribute('data-view') === name);
+    });
+    if (location.hash !== '#' + name) {
+      try { history.replaceState(null, '', '#' + name); } catch (e) { location.hash = name; }
+    }
+    if (!opts || !opts.keepScroll) window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function bindViewTabs() {
+    var nav = $('viewTabs');
+    if (!nav) return;
+    nav.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-view]') : null;
+      if (!t) return;
+      switchView(t.getAttribute('data-view'));
+    });
+    window.addEventListener('hashchange', function () { switchView(currentView(), { keepScroll: true }); });
   }
 
   /* ---------------- rendering ---------------- */
@@ -2298,6 +2341,7 @@
 
   /* ---------------- ui bindings ---------------- */
   function bindUI() {
+    bindViewTabs();
     bindDashboard();
     bindMap();
     bindNl();
