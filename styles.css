@@ -607,3 +607,22 @@ table.rp-table tbody td:nth-child(7){white-space:normal;overflow-wrap:anywhere}
   .view-tab{font-size:12.5px;min-height:46px;gap:6px;padding:0 6px}
   .view-tab svg{width:17px;height:17px}
 }
+
+/* شعار الشركة القابضة */
+.brand-logo{height:34px;width:auto;display:block;flex:none;background:#fff;border-radius:8px;padding:4px 7px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.login-logo{width:230px;max-width:100%;height:auto;display:block;margin:0 auto 14px}
+.modal-logo-row{display:flex;justify-content:flex-start;margin-bottom:14px}
+.modal-logo{height:30px;width:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 6px}
+@media (max-width:760px){
+  .brand-logo{height:26px;padding:3px 5px}
+  .login-logo{width:190px}
+}
+
+/* شعار الشركة داخل تقرير الطباعة */
+.rp-head-grid{display:flex;align-items:center;justify-content:space-between;gap:8mm}
+.rp-head-text{min-width:0;flex:1 1 auto}
+.rp-logo-box{flex:none;background:#fff;border-radius:2.5mm;padding:2.2mm 3mm;box-shadow:0 1mm 2mm rgba(0,0,0,.10)}
+.rp-logo-box img{height:11mm;width:auto;display:block}
+.rp-cont{display:flex;align-items:center;justify-content:space-between;gap:6mm}
+.rp-cont-text{min-width:0}
+.rp-cont-logo{height:7mm;width:auto;display:block}

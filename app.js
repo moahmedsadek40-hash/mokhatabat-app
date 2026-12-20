@@ -874,10 +874,11 @@
     var typeRows = Object.keys(m.cur.byType).concat(Object.keys(m.prev.byType)).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
     var recipRows = Object.keys(m.cur.byRecip).concat(Object.keys(m.prev.byRecip)).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
     var html = '';
-    html += '<div class="rp-header"><div class="rp-head-top"><div class="rp-org">الإدارة العامة لمأمونية مياه الشرب والصرف الصحي</div>' +
+    html += '<div class="rp-header"><div class="rp-head-top"><div class="rp-head-grid"><div class="rp-head-text"><div class="rp-org">الإدارة العامة لمأمونية مياه الشرب والصرف الصحي</div>' +
       '<div class="rp-dept">إدارة توكيد الاستدامة</div>' +
       '<div class="rp-title-row"><div class="rp-title">تقرير مقارنة شهري — ' + esc(monthLabel(key)) + ' مقابل ' + esc(monthLabel(prevKey)) + '</div>' +
       '<div class="rp-meta">تاريخ التقرير: ' + esc(today) + '</div></div></div>' +
+      '<div class="rp-logo-box"><img src="' + RP_LOGO + '" alt="الشركة القابضة لمياه الشرب والصرف الصحي"></div></div></div>' +
       '<div class="rp-summary">' +
       '<div class="rp-sum-item n"><div class="rp-sum-lbl">' + esc(monthLabel(key)) + '</div><div class="rp-sum-val">' + m.cur.total + '</div></div>' +
       '<div class="rp-sum-item n"><div class="rp-sum-lbl">' + esc(monthLabel(prevKey)) + '</div><div class="rp-sum-val">' + m.prev.total + '</div></div>' +
@@ -1906,14 +1907,20 @@
   }
 
   /* ---------------- report ---------------- */
+  var RP_LOGO = 'logo.png';
   function reportHeadFirst(rows, byType, byGov, today) {
     return '<div class="rp-header">' +
         '<div class="rp-head-top">' +
+          '<div class="rp-head-grid">' +
+          '<div class="rp-head-text">' +
           '<div class="rp-org">الإدارة العامة لمأمونية مياه الشرب والصرف الصحي</div>' +
           '<div class="rp-dept">إدارة توكيد الاستدامة</div>' +
           '<div class="rp-title-row">' +
             '<div class="rp-title">تقرير سجل المخاطبات</div>' +
             '<div class="rp-meta">إجمالي السجلات: <b>' + rows.length + '</b><br>تاريخ التقرير: ' + today + '</div>' +
+          '</div>' +
+          '</div>' +
+          '<div class="rp-logo-box"><img src="' + RP_LOGO + '" alt="الشركة القابضة لمياه الشرب والصرف الصحي"></div>' +
           '</div>' +
         '</div>' +
         '<div class="rp-summary">' +
@@ -1927,8 +1934,11 @@
   }
   function reportHeadCont() {
     return '<div class="rp-cont">' +
+        '<div class="rp-cont-text">' +
         '<div class="rp-cont-org">الإدارة العامة لمأمونية مياه الشرب والصرف الصحي — إدارة توكيد الاستدامة</div>' +
         '<div class="rp-cont-sub">تقرير سجل المخاطبات (تكملة)</div>' +
+        '</div>' +
+        '<img class="rp-cont-logo" src="' + RP_LOGO + '" alt="الشركة القابضة لمياه الشرب والصرف الصحي">' +
       '</div>';
   }
   var RP_THEAD = '<div class="rp-table-wrap"><table class="rp-table"><thead><tr>' +
@@ -2254,6 +2264,7 @@
   /* ---------------- settings ---------------- */
   function openSettings() {
     var html =
+      '<div class="modal-logo-row"><img class="modal-logo" src="logo.png" alt="الشركة القابضة لمياه الشرب والصرف الصحي"></div>' +
       '<div class="switch-row">' +
         '<div><div style="font-weight:800;color:#0b3550">كلمة مرور النظام</div>' +
         '<div class="muted small">عند التفعيل لا يمكن فتح النظام أو قراءة أي بيانات إلا بكلمة المرور.</div></div>' +
